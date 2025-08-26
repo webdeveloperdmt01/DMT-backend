@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superadmin Dashboard</title>
+   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+
+    .modal-overlay {
+      backdrop-filter: blur(6px);
+      background-color: rgba(0, 0, 0, 0.45);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: rgba(255, 255, 255, 0.98);
+      padding: 1.25rem;
+      border-radius: 1rem;
+      width: 95%;
+      max-width: 720px;
+      position: relative;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(8px);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #555;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body style="font-family: 'Syne', sans-serif"
+  class="bg-gradient-to-br from-gray-100 to-gray-200 h-screen flex overflow-hidden">
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="bg-white text-black w-64 fixed md:static h-full top-0 left-0 transform -translate-x-full md:translate-x-0 flex flex-col transition-transform duration-300 z-50">
+    <div class="flex items-center pb-4 px-4 border-b-2 border-[#f89e1b]">
+      <img src="../assets/images/dmt-main-logo.png" alt="Digital Market Tap Logo" class="max-h-14 object-contain">
+    </div>
+    <nav class="flex-1 p-4 space-y-2 text-base font-medium">
+      <button onclick="openModal('dashboardModal')"
+        class="w-full text-left block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Dashboard</button>
+
+      <button onclick="scrollToSection('#userSection')"
+        class="w-full text-left block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Manage
+        Users</button>
+
+      <button onclick="scrollToSection('#leadsSection')"
+        class="w-full text-left block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Lead
+        Management</button>
+
+      <button onclick="openModal('reportsModal')"
+        class="w-full text-left block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Reports
+        & Analytics</button>
+
+      <button onclick="openModal('logsModal')"
+        class="w-full text-left block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Activity
+        Logs</button>
+    </nav>
+    <div class="p-4 border-t border-gray-200 space-y-2">
+      <div class="flex gap-2">
+        <button id="backupBtn" onclick="downloadBackup()"
+          class="flex-1 px-4 py-2 rounded-lg bg-gray-800 text-xs text-white font-medium hover:opacity-95 transition">Backup
+          JSON</button>
+        <label class="flex-1 cursor-pointer">
+          <input id="restoreInput" type="file" accept="application/json" class="hidden"
+            onchange="restoreBackup(event)" />
+          <span class="block text-center px-4 py-2 rounded-lg bg-white border border-gray-300">Restore</span>
+        </label>
+      </div>
+      <button onclick="openModal('logoutModal')"
+        class="w-full px-4 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600 transition-all duration-200">
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40 md:hidden" onclick="toggleSidebar()">
+  </div>
+
+  <div class="flex-1 flex flex-col overflow-y-auto">
+    <header
+      class="bg-white border-b-2 border-[#f89e1b] px-4 py-[19px] flex justify-between items-center sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button class="md:hidden text-2xl text-gray-600 hover:text-[#f89e1b] transition"
+          onclick="toggleSidebar()">☰</button>
+        <div class="flex items-center min-h-[1.8rem] relative">
+          <h1 id="greeting" class="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 whitespace-nowrap"></h1>
+          <span class="cursor absolute"></span>
+        </div>
+      </div>
+      <div
+        class="hidden sm:flex items-center bg-gray-100 rounded-full px-3 py-1.5 border border-gray-200 focus-within:border-[#f89e1b] focus-within:ring-1 focus-within:ring-[#f89e1b] transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1110.5 3a7.5 7.5 0 016.15 13.65z" />
+        </svg>
+        <input id="globalSearch" type="text" placeholder="Search users, leads, blogs..."
+          class="bg-transparent outline-none text-sm text-gray-700 pl-2 w-40 focus:w-56 transition-all duration-300"
+          oninput="globalSearchHandler(event)" />
+      </div>
+    </header>
+
+    <section class="p-5 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+          class="bg-gradient-to-br from-blue-500 via-sky-400 to-cyan-300 text-white rounded-xl shadow-lg p-6 transition-all">
+          <h2 class="text-sm font-semibold mb-1">Total Users</h2>
+          <p id="totalUsersCount" class="text-3xl font-bold">0</p>
+          <canvas id="chartUsers" height="80"></canvas>
+        </div>
+        <div
+          class="bg-gradient-to-br from-purple-500 via-violet-400 to-pink-300 text-white rounded-xl shadow-lg p-6 transition-all">
+          <h2 class="text-sm font-semibold mb-1">Admins</h2>
+          <p id="adminsCount" class="text-3xl font-bold">0</p>
+          <canvas id="chartAdmins" height="80"></canvas>
+        </div>
+        <div
+          class="bg-gradient-to-br from-green-500 via-emerald-400 to-lime-300 text-white rounded-xl shadow-lg p-6 transition-all">
+          <h2 class="text-sm font-semibold mb-1">Blog Editors</h2>
+          <p id="editorsCount" class="text-3xl font-bold">0</p>
+          <canvas id="chartEditors" height="80"></canvas>
+        </div>
+      </div>
+
+
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-sm font-semibold mb-2">Leads Overview</h2>
+        <div class="flex gap-2 items-center">
+          <div class="text-2xl font-bold" id="leadsCount">0</div>
+          <div class="text-xs text-gray-500">Total Leads</div>
+        </div>
+        <div class="mt-3 flex gap-2 justify-end">
+          <button onclick="openModal('addLeadModal')"
+            class="px-3 py-1 rounded bg-[#f89e1b] text-white text-xs md:text-sm">Add Lead</button>
+          <label class="cursor-pointer px-3 py-1 rounded bg-white border text-xs md:text-sm">
+            <input id="leadCsvInput" type="file" accept="text/csv" class="hidden" onchange="importLeadsCSV(event)" />
+            Import CSV
+          </label>
+          <button onclick="exportLeadsCSV()" class="px-3 py-1 rounded bg-gray-800 text-white text-xs md:text-sm">Export
+            CSV</button>
+        </div>
+      </div>
+
+
+
+      <div id="userSection" data-current-role="superadmin" class="bg-white rounded-xl shadow p-5">
+        <div class="block md:flex justify-between items-center mb-4">
+          <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manage Users & Roles</h2>
+          <div class="block md:flex gap-2">
+            <input id="userSearch" type="text" placeholder="Search users..."
+              class="border px-3 py-1 rounded-lg mt-4 md:mt-0" oninput="renderUsersTable()" />
+            <button onclick="openModal('addUserModal')"
+              class="px-3 py-1 rounded bg-[#8E81FA] text-white mt-4 md:mt-0">Add User</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="usersTable" class="min-w-full border-separate border-spacing-y-2">
+            <thead>
+              <tr class="bg-gray-100 text-nowrap">
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 rounded-l-lg">Name / Email</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Role</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Designation</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 flex justify-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm text-gray-700 text-nowrap" id="usersTbody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="leadsSection" class="bg-white rounded-xl shadow p-5">
+        <div class="block md:flex justify-between items-center mb-4">
+          <h2 class="text-2xl font-bold text-gray-800">Leads</h2>
+          <div class="sm:block md:flex gap-2">
+            <select id="leadFilterStatus" class="border px-3 py-1 rounded-lg mt-2 md:mt-0"
+              onchange="renderLeadsTable()">
+              <option value="all">All Status</option>
+              <option value="New">New</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Converted">Converted</option>
+              <option value="Lost">Lost</option>
+            </select>
+            <input id="leadSearch" type="text" placeholder="Search leads..."
+              class="border px-3 py-1 rounded-lg mt-2 md:mt-0" oninput="renderLeadsTable()" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="leadsTable" class="min-w-full border-separate border-spacing-y-2">
+            <thead>
+              <tr class="bg-gray-100 text-nowrap">
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Name</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Email / Phone</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Assigned To</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Status</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Files</th>
+                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 flex justify-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm text-gray-700 text-nowrap" id="leadsTbody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <div id="dashboardModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <button onclick="closeModal('dashboardModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Dashboard</h2>
+        <p class="text-gray-700">Welcome to the Superadmin Dashboard. Use the left nav to manage users, leads, logs and
+          backups.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="addUserModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <button onclick="closeModal('addUserModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Add User</h2>
+        <form id="addUserForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="add_name" required placeholder="Full name" class="border px-3 py-2 rounded" />
+            <input id="add_email" type="email" required placeholder="Email" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="add_role" class="border px-3 py-2 rounded">
+              <option value="admin">Admin</option>
+              <option value="sales">Sales</option>
+              <option value="seo">SEO</option>
+              <option value="content">Content Marketer</option>
+              <option value="superadmin">Super Admin</option>
+            </select>
+            <input id="add_designation" placeholder="Designation" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded bg-[#8E81FA] text-white">Create User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="editUserModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <button onclick="closeModal('editUserModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Edit User</h2>
+        <form id="editUserForm" class="space-y-3">
+          <input id="edit_id" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="edit_name" required placeholder="Full name" class="border px-3 py-2 rounded" />
+            <input id="edit_email" type="email" required placeholder="Email" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="edit_role" class="border px-3 py-2 rounded">
+              <option value="admin">Admin</option>
+              <option value="sales">Sales</option>
+              <option value="seo">SEO</option>
+              <option value="content">Content Marketer</option>
+              <option value="superadmin">Super Admin</option>
+            </select>
+            <input id="edit_designation" placeholder="Designation" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="deleteUserById(document.getElementById('edit_id').value)"
+              class="px-4 py-2 rounded bg-red-500 text-white">Delete</button>
+            <button type="submit" class="px-4 py-2 rounded bg-[#8E81FA] text-white">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="addLeadModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <button onclick="closeModal('addLeadModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Add Lead</h2>
+        <form method="post" id="addLeadForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="lead_name" required placeholder="Lead name" class="border px-3 py-2 rounded" />
+            <input id="lead_email" type="email" placeholder="Email" class="border px-3 py-2 rounded" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="lead_phone" placeholder="Phone" class="border px-3 py-2 rounded" />
+            <select id="lead_status" class="border px-3 py-2 rounded">
+              <option>New</option>
+              <option>In Progress</option>
+              <option>Follow-up</option>
+              <option>Converted</option>
+              <option>Lost</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Attach files (optional)</label>
+            <input id="lead_files" type="file" multiple class="w-full" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal('addLeadModal')"
+              class="px-4 py-2 rounded bg-gray-300">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded bg-[#f89e1b] text-white">Add Lead</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="assignLeadModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <button onclick="closeModal('assignLeadModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Assign Lead</h2>
+        <form id="assignLeadForm" class="space-y-3">
+          <input id="assign_lead_id" type="hidden" />
+          <div>
+            <select id="assign_to_user" class="border px-3 py-2 rounded w-full"></select>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal('assignLeadModal')"
+              class="px-4 py-2 rounded bg-gray-300">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded bg-green-600 text-white">Assign</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="logsModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-3xl">
+        <button onclick="closeModal('logsModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Activity Logs</h2>
+        <div class="block md:flex gap-2 mb-3">
+          <input id="logUserFilter" placeholder="Filter by user/email" class="border px-3 py-1 rounded mt-2 md:mt-0"
+            oninput="renderLogsTable()" />
+          <input id="logModuleFilter" placeholder="Filter by module (users/leads)"
+            class="border px-3 py-1 rounded mt-2 md:mt-0" oninput="renderLogsTable()" />
+          <input id="logSearch" placeholder="Search logs..." class="border px-3 py-1 rounded mt-2 md:mt-0"
+            oninput="renderLogsTable()" />
+        </div>
+        <div class="overflow-y-auto max-h-96">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="px-3 py-2 text-left">Time</th>
+                <th class="px-3 py-2 text-left">User</th>
+                <th class="px-3 py-2 text-left">Module</th>
+                <th class="px-3 py-2 text-left">Action</th>
+              </tr>
+            </thead>
+            <tbody id="logsTbody" class="text-gray-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportsModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-3xl">
+        <button onclick="closeModal('reportsModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Reports & Analytics</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-sm font-medium mb-1">Lead Status Breakdown</h3>
+            <canvas id="statusDonut" height="200"></canvas>
+          </div>
+          <div>
+            <h3 class="text-sm font-medium mb-1">Conversion Rate</h3>
+            <div id="conversionText" class="text-2xl font-bold">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="logoutModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-sm">
+        <button onclick="closeModal('logoutModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Confirm Logout</h2>
+        <p class="text-gray-700">Are you sure you want to logout?</p>
+        <div class="mt-4 flex justify-center gap-4">
+          <button id="confirmLogout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition">Yes,
+            Logout</button>
+          <button onclick="closeModal('logoutModal')"
+            class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded transition">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function scrollToSection(sel) {
+      document.querySelector(sel).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    document.addEventListener('click', e => {
+      if (e.target.classList && e.target.classList.contains('modal-overlay')) {
+        e.target.parentElement.classList.add('hidden');
+      }
+    });
+
+    const STORAGE_KEY = 'dmt_superadmin_v1';
+    let store = { users: [], leads: [], logs: [] };
+
+    function seedData() {
+      store = {
+        users: [
+          { id: idGen(), name: 'Super Admin', email: 'superadmin@example.com', role: 'superadmin', designation: 'Head' },
+          { id: idGen(), name: 'Admin One', email: 'admin1@example.com', role: 'admin', designation: 'Operations' },
+          { id: idGen(), name: 'Sale ', email: 'sales1@example.com', role: 'sales', designation: 'Sales Executive' },
+          { id: idGen(), name: 'SEO ', email: 'seo@example.com', role: 'seo', designation: 'SEO Specialist' },
+        ],
+        leads: [
+          { id: idGen(), name: 'Acme Corp', email: 'contact@acme.com', phone: '1234567890', assignedTo: null, status: 'New', files: [] },
+          { id: idGen(), name: 'Beta LLC', email: 'hello@beta.com', phone: '1234567890', assignedTo: null, status: 'In Progress', files: [] },
+        ],
+        logs: []
+      };
+      persist();
+    }
+
+    function idGen() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+
+    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+    function loadStore() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { store = JSON.parse(raw); } catch (e) { seedData(); }
+      } else seedData();
+    }
+
+    function logAction(user, module, action) {
+      const entry = { time: new Date().toISOString(), user: user || 'system', module, action };
+      store.logs.unshift(entry);
+      if (store.logs.length > 1000) store.logs.pop();
+      persist();
+      renderLogsTable();
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTbody');
+      tbody.innerHTML = '';
+      const q = document.getElementById('userSearch').value.toLowerCase();
+      const currentRole = document.getElementById('userSection').getAttribute('data-current-role');
+      store.users.forEach(u => {
+        if (q && !(u.name.toLowerCase() + u.email.toLowerCase()).includes(q)) return;
+        const tr = document.createElement('tr'); tr.className = 'bg-white shadow my-2 rounded-lg table-row';
+        tr.innerHTML = `
+        <td class="px-4 md:px-6 py-2 md:py-4 font-medium">${u.name}<div class="text-xs text-gray-500">${u.email}</div></td>
+        <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-semibold ${u.role === 'admin' ? 'bg-blue-100 text-blue-700' : u.role === 'sales' ? 'bg-green-100 text-green-700' : u.role === 'seo' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-700'}">${roleLabel(u.role)}</span></td>
+        <td class="px-6 py-4">${u.designation || '-'}</td>
+        <td class="px-6 py-4 flex gap-2 justify-center">` +
+          (currentRole === 'superadmin' ? `
+          <button onclick="openEditUser('${u.id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded">Edit</button>
+          <button onclick="confirmDeleteUser('${u.id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+        ` : `<button disabled class="bg-gray-300 text-gray-600 px-3 py-1 rounded">View</button>`) + `
+        </td>`;
+        tbody.appendChild(tr);
+      });
+      updateCounts();
+    }
+
+    function roleLabel(r) {
+      if (r === 'superadmin') return 'Super Admin';
+      if (r === 'admin') return 'Admin';
+      if (r === 'sales') return 'Sales';
+      if (r === 'seo') return 'SEO';
+      if (r === 'content') return 'Content Marketer';
+      return r;
+    }
+
+    document.getElementById('addUserForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = { id: idGen(), name: document.getElementById('add_name').value.trim(), email: document.getElementById('add_email').value.trim(), role: document.getElementById('add_role').value, designation: document.getElementById('add_designation').value };
+      store.users.push(u); persist(); renderUsersTable(); closeModal('addUserModal');
+      logAction('superadmin@example.com', 'users', `Created user ${u.email} (${u.role})`);
+      e.target.reset();
+    });
+
+    function openEditUser(id) {
+      const u = store.users.find(x => x.id === id); if (!u) return alert('User not found');
+      document.getElementById('edit_id').value = u.id;
+      document.getElementById('edit_name').value = u.name;
+      document.getElementById('edit_email').value = u.email;
+      document.getElementById('edit_role').value = u.role;
+      document.getElementById('edit_designation').value = u.designation || '';
+      openModal('editUserModal');
+    }
+
+    document.getElementById('editUserForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('edit_id').value;
+      const idx = store.users.findIndex(x => x.id === id);
+      if (idx === -1) return alert('User not found');
+      store.users[idx].name = document.getElementById('edit_name').value.trim();
+      store.users[idx].email = document.getElementById('edit_email').value.trim();
+      store.users[idx].role = document.getElementById('edit_role').value;
+      store.users[idx].designation = document.getElementById('edit_designation').value;
+      persist(); renderUsersTable(); closeModal('editUserModal');
+      logAction('superadmin@example.com', 'users', `Edited user ${store.users[idx].email}`);
+    });
+
+    function confirmDeleteUser(id) {
+      const u = store.users.find(x => x.id === id);
+      if (!u) return;
+      if (confirm(`Delete user ${u.email}? This cannot be undone.`)) deleteUserById(id);
+    }
+
+    function deleteUserById(id) {
+      const idx = store.users.findIndex(x => x.id === id); if (idx === -1) return;
+      const removed = store.users.splice(idx, 1)[0];
+      store.leads.forEach(l => { if (l.assignedTo === removed.id) l.assignedTo = null; });
+      persist(); renderUsersTable(); renderLeadsTable(); closeModal('editUserModal');
+      logAction('superadmin@example.com', 'users', `Deleted user ${removed.email}`);
+    }
+
+    document.getElementById('addLeadForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const filesInput = document.getElementById('lead_files');
+      const files = [];
+      for (const f of filesInput.files) {
+        files.push({ name: f.name, size: f.size, type: f.type });
+      }
+      const lead = { id: idGen(), name: document.getElementById('lead_name').value.trim(), email: document.getElementById('lead_email').value.trim(), phone: document.getElementById('lead_phone').value.trim(), status: document.getElementById('lead_status').value, assignedTo: null, files };
+      store.leads.push(lead); persist(); renderLeadsTable(); closeModal('addLeadModal');
+      logAction('superadmin@example.com', 'leads', `Added lead ${lead.name}`);
+      e.target.reset();
+    });
+
+    function renderLeadsTable() {
+      const tbody = document.getElementById('leadsTbody'); tbody.innerHTML = '';
+      const statusFilter = document.getElementById('leadFilterStatus').value;
+      const q = document.getElementById('leadSearch').value.toLowerCase();
+      store.leads.forEach(l => {
+        if (statusFilter !== 'all' && l.status !== statusFilter) return;
+        if (q && !(l.name.toLowerCase() + (l.email || '') + (l.phone || '')).includes(q)) return;
+        const assigned = store.users.find(u => u.id === l.assignedTo);
+        const tr = document.createElement('tr'); tr.className = 'bg-white shadow my-2 rounded-lg table-row';
+        tr.innerHTML = `
+        <td class="px-4 md:px-6 py-2 md:py-4  font-medium">${l.name}</td>
+        <td class="px-6 py-4 text-sm text-gray-600">${l.email || '-'}<div class="text-xs text-gray-400">${l.phone || '-'}</div></td>
+        <td class="px-6 py-4">${assigned ? assigned.name : '-'}${assigned ? `<div class='text-xs text-gray-400'>${assigned.email}</div>` : ''}</td>
+        <td class="px-6 py-4"><span class='px-2 py-1 rounded text-xs ${statusClass(l.status)}'>${l.status}</span></td>
+        <td class="px-6 py-4">${l.files.length ? l.files.map(f => f.name).join(', ') : '-'}</td>
+        <td class="px-6 py-4 flex gap-2 justify-center">
+          <button onclick="openAssignModal('${l.id}')" class="px-3 py-1 rounded bg-[#8E81FA] text-white">Assign</button>
+          <button onclick="changeLeadStatus('${l.id}')" class="px-3 py-1 rounded bg-green-500 text-white">Update Status</button>
+          <button onclick="deleteLead('${l.id}')" class="px-3 py-1 rounded bg-red-500 text-white">Delete</button>
+        </td>`;
+        tbody.appendChild(tr);
+      });
+      updateCounts();
+    }
+
+    function statusClass(status) {
+      if (status === 'New') return 'bg-blue-100 text-blue-700';
+      if (status === 'In Progress') return 'bg-yellow-100 text-yellow-700';
+      if (status === 'Follow-up') return 'bg-indigo-100 text-indigo-700';
+      if (status === 'Converted') return 'bg-green-100 text-green-700';
+      if (status === 'Lost') return 'bg-red-100 text-red-700';
+      return 'bg-gray-100 text-gray-700';
+    }
+
+    function openAssignModal(leadId) {
+      const select = document.getElementById('assign_to_user'); select.innerHTML = '';
+      store.users.filter(u => u.role === 'sales').forEach(u => {
+        const opt = document.createElement('option'); opt.value = u.id; opt.textContent = `${u.name} — ${u.email}`; select.appendChild(opt);
+      });
+      document.getElementById('assign_lead_id').value = leadId;
+      openModal('assignLeadModal');
+    }
+    document.getElementById('assignLeadForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const lid = document.getElementById('assign_lead_id').value;
+      const uid = document.getElementById('assign_to_user').value;
+      const lead = store.leads.find(l => l.id === lid); if (!lead) return alert('Lead not found');
+      lead.assignedTo = uid; persist(); renderLeadsTable(); closeModal('assignLeadModal');
+      const user = store.users.find(u => u.id === uid);
+      logAction('superadmin@example.com', 'leads', `Assigned lead ${lead.name} to ${user ? user.email : uid}`);
+    });
+
+    function changeLeadStatus(id) {
+      const lead = store.leads.find(l => l.id === id); if (!lead) return;
+      const newStatus = prompt('Enter new status (New, In Progress, Follow-up, Converted, Lost):', lead.status);
+      if (!newStatus) return;
+      lead.status = newStatus; persist(); renderLeadsTable();
+      logAction('superadmin@example.com', 'leads', `Changed status of ${lead.name} to ${newStatus}`);
+    }
+
+    function deleteLead(id) { if (!confirm('Delete lead?')) return; const idx = store.leads.findIndex(l => l.id === id); if (idx > -1) { const removed = store.leads.splice(idx, 1)[0]; persist(); renderLeadsTable(); logAction('superadmin@example.com', 'leads', `Deleted lead ${removed.name}`); } }
+
+    function exportLeadsCSV() {
+      const rows = [['Name', 'Email', 'Phone', 'AssignedTo', 'Status']];
+      store.leads.forEach(l => rows.push([l.name, l.email || '', l.phone || '', l.assignedTo || '', l.status || '']));
+      const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'leads_export.csv'; a.click(); URL.revokeObjectURL(url);
+      logAction('superadmin@example.com', 'leads', 'Exported leads CSV');
+    }
+
+    function importLeadsCSV(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const text = ev.target.result; const lines = text.split(/\r?\n/).filter(Boolean);
+        const parsed = lines.map(line => parseCSVLine(line));
+        const headers = parsed[0].map(h => h.toLowerCase());
+        for (let i = 1; i < parsed.length; i++) {
+          const row = parsed[i]; const obj = {};
+          headers.forEach((h, idx) => obj[h] = row[idx]);
+          const lead = { id: idGen(), name: obj.name || obj['company'] || 'unknown', email: obj.email || '', phone: obj.phone || '', assignedTo: null, status: obj.status || 'New', files: [] };
+          store.leads.push(lead);
+        }
+        persist(); renderLeadsTable(); logAction('superadmin@example.com', 'leads', 'Imported leads CSV');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+    function parseCSVLine(line) {
+      const out = []; let cur = ''; let inQuotes = false;
+      for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') { if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; } else inQuotes = !inQuotes; } else if (ch === ',' && !inQuotes) { out.push(cur); cur = ''; } else cur += ch; }
+      out.push(cur); return out.map(s => s.trim());
+    }
+
+    function renderLogsTable() {
+      const tbody = document.getElementById('logsTbody'); tbody.innerHTML = '';
+      const userQ = document.getElementById('logUserFilter').value.toLowerCase();
+      const moduleQ = document.getElementById('logModuleFilter').value.toLowerCase();
+      const q = document.getElementById('logSearch').value.toLowerCase();
+      store.logs.forEach(l => {
+        if (userQ && !l.user.toLowerCase().includes(userQ)) return;
+        if (moduleQ && !l.module.toLowerCase().includes(moduleQ)) return;
+        if (q && !(l.action.toLowerCase() + l.user.toLowerCase() + l.module.toLowerCase()).includes(q)) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class='px-3 py-2 text-xs'>${new Date(l.time).toLocaleString()}</td><td class='px-3 py-2 text-sm'>${l.user}</td><td class='px-3 py-2 text-sm'>${l.module}</td><td class='px-3 py-2 text-sm text-gray-700'>${l.action}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dmt_backup.json'; a.click(); URL.revokeObjectURL(url);
+      logAction('superadmin@example.com', 'system', 'Downloaded backup');
+    }
+    function restoreBackup(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader(); r.onload = (ev) => {
+        try { const data = JSON.parse(ev.target.result); if (data.users && data.leads) { store = data; persist(); renderUsersTable(); renderLeadsTable(); renderLogsTable(); alert('Restore complete'); logAction('superadmin@example.com', 'system', 'Restored backup'); } else alert('Invalid backup file'); }
+        catch (err) { alert('Invalid JSON file'); }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    }
+
+    function globalSearchHandler(e) { const v = e.target.value.toLowerCase(); document.getElementById('userSearch').value = v; document.getElementById('leadSearch').value = v; renderUsersTable(); renderLeadsTable(); }
+
+    let usersChart, adminsChart, editorsChart, statusDonut;
+    function initCharts() {
+      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const ctxUsers = document.getElementById('chartUsers').getContext('2d');
+      usersChart = new Chart(ctxUsers, { type: 'line', data: { labels, datasets: [{ label: 'Users', data: Array(8).fill().map(() => Math.floor(Math.random() * 200) + 200), borderColor: '#4CAF50', fill: false }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+      const ctxAdmins = document.getElementById('chartAdmins').getContext('2d');
+      adminsChart = new Chart(ctxAdmins, { type: 'line', data: { labels, datasets: [{ label: 'Admins', data: Array(8).fill(0).map(() => Math.floor(Math.random() * 5) + 1), borderColor: '#FFC107', fill: false }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+      const ctxEditors = document.getElementById('chartEditors').getContext('2d');
+      editorsChart = new Chart(ctxEditors, { type: 'line', data: { labels, datasets: [{ label: 'Editors', data: Array(8).fill(0).map(() => Math.floor(Math.random() * 10)), borderColor: '#2196F3', fill: false }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+      const ctxStatus = document.getElementById('statusDonut').getContext('2d');
+      statusDonut = new Chart(ctxStatus, { type: 'doughnut', data: { labels: ['New', 'In Progress', 'Follow-up', 'Converted', 'Lost'], datasets: [{ data: [1, 1, 1, 1, 1] }] }, options: { responsive: true } });
+    }
+    function updateCounts() {
+      document.getElementById('totalUsersCount').textContent = store.users.length;
+      document.getElementById('adminsCount').textContent = store.users.filter(u => u.role === 'admin').length;
+      document.getElementById('editorsCount').textContent = store.users.filter(u => u.role === 'seo' || u.role === 'content').length;
+      document.getElementById('leadsCount').textContent = store.leads.length;
+      const statuses = ['New', 'In Progress', 'Follow-up', 'Converted', 'Lost'];
+      const data = statuses.map(s => store.leads.filter(l => l.status === s).length);
+      statusDonut.data.datasets[0].data = data; statusDonut.update();
+
+      const converted = store.leads.filter(l => l.status === 'Converted').length; const convRate = store.leads.length ? Math.round((converted / store.leads.length) * 100) : 0;
+      document.getElementById('conversionText').textContent = convRate + '%';
+    }
+
+    let inactivityTimer; const TIMEOUT_MS = 15 * 60 * 1000;
+    function resetInactivity() { clearTimeout(inactivityTimer); inactivityTimer = setTimeout(() => { openModal('logoutModal'); alert('Session timed out due to inactivity'); }, TIMEOUT_MS); }
+    ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(evt => document.addEventListener(evt, resetInactivity));
+
+    document.getElementById('confirmLogout').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); alert('Logged out'); window.location.href = './login.html'; });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStore(); initCharts(); renderUsersTable(); renderLeadsTable(); renderLogsTable(); updateCounts(); resetInactivity();
+      const greetings = [{ text: "Hi, ", highlight: "Superadmin" }, { text: "Welcome, ", highlight: "Superadmin" }, { text: "Have a great day, ", highlight: "Superadmin" }];
+      let index = 0; let charIndex = 0; let isDeleting = false; const greetingEl = document.getElementById("greeting");
+      function typeEffect() { const current = greetings[index]; const fullText = current.text + current.highlight; if (isDeleting) charIndex--; else charIndex++; let typedText = fullText.substring(0, charIndex); if (typedText.includes(current.highlight)) typedText = typedText.replace(current.highlight, `<span class='text-[#f89e1b]'>${current.highlight}</span>`); greetingEl.innerHTML = typedText; let speed = isDeleting ? 40 : 70; if (!isDeleting && charIndex === fullText.length) { speed = 1000; isDeleting = true; } else if (isDeleting && charIndex === 0) { isDeleting = false; index = (index + 1) % greetings.length; speed = 300; } setTimeout(typeEffect, speed); }
+      setTimeout(typeEffect, 500);
+    });
+
+    function wipeAllData() { if (!confirm('Wipe all local data?')) return; localStorage.removeItem(STORAGE_KEY); seedData(); loadStore(); renderUsersTable(); renderLeadsTable(); renderLogsTable(); alert('Wiped local data and reseeded.'); }
+  </script>
+
+</body>
+</html>

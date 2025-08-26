@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+     <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+ <body style="font-family: 'Syne', sans-serif;" class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div class="px-5 md:px-10 py-5">
+    <div
+      class="bg-white rounded-xl shadow-xl flex flex-col md:flex-row w-full max-w-6xl overflow-hidden p-8"
+    >
+      <div
+        class="w-full md:w-1/2 py-14 px-10 flex flex-col justify-center bg-white shadow-md  rounded-l-xl"
+      >
+        <div class="flex justify-center mb-8">
+          <div class="flex bg-gray-200 rounded-full p-1 shadow-inner">
+            <button
+              id="adminToggle"
+              class="px-5 py-2 bg-[#f89e1b] text-white font-medium rounded-full transition-all duration-300"
+            >
+              Admin
+            </button>
+            <button
+              id="superAdminToggle"
+              class="px-5 py-2 text-gray-800 font-medium rounded-full hover:bg-gray-300 transition-all duration-300"
+            >
+              Super Admin
+            </button>
+          </div>
+        </div>
+        <form id="adminForm" class="space-y-6">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-800">
+              Welcome Back, Admin
+            </h2>
+            <p class="text-gray-500">
+              Access your dashboard and manage content.
+            </p>
+          </div>
+          <input
+            id="adminEmail"
+            type="email"
+            placeholder="admin@example.com"
+            required
+            class="w-full border px-4 py-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"
+          />
+
+          <div class="relative">
+            <input
+              id="adminPassword"
+              type="password"
+              placeholder="Password"
+              required
+              class="w-full border px-4 py-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"
+            />
+            <button
+              type="button"
+              onclick="togglePassword('adminPassword')"
+              class="absolute right-2 top-2 text-sm text-[#f89e1b]"
+            >
+              Show
+            </button>
+          </div>
+
+          <div class="flex justify-end text-sm">
+            <a href="../views/forgot-password.html" class="text-[#f89e1b]"
+              >Forgot Password?</a
+            >
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-[#f89e1b] text-white py-2 rounded-2xl font-semibold transition-all duration-300 hover:bg-black relative group"
+          >
+            <span
+              class="relative text-white after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300 group-hover:after:w-full"
+            >
+              Sign In
+            </span>
+          </button>
+        </form>
+        <form id="superAdminForm" class="space-y-6 hidden">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-800">Hello, Super Admin</h2>
+            <p class="text-gray-500 mt-1">
+              Access top-level permissions, security settings, and role
+              controls.
+            </p>
+          </div>
+          <input
+            id="superEmail"
+            type="email"
+            placeholder="superadmin@domain.com"
+            required
+            class="w-full border px-4 py-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"
+          />
+
+          <div class="relative">
+            <input
+              id="superPassword"
+              type="password"
+              placeholder="Password"
+              required
+              class="w-full border px-4 py-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"
+            />
+            <button
+              type="button"
+              onclick="togglePassword('superPassword')"
+              class="absolute right-2 top-2 text-sm text-[#f89e1b]"
+            >
+              Show
+            </button>
+          </div>
+
+          <div class="flex justify-end text-sm">
+            <a href="../views/forgot-password.html" class="text-[#f89e1b]"
+              >Forgot Password?</a
+            >
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-[#f89e1b] text-white py-2 rounded-2xl font-semibold transition-all duration-300 hover:bg-black relative group"
+          >
+            <span
+              class="relative text-white after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300 group-hover:after:w-full"
+            >
+              Sign In
+            </span>
+          </button>
+        </form>
+      </div>
+      <div class="w-full md:w-1/2 flex justify-center">
+        <img
+          src="/assets/images/loginpg-img.webp"
+          alt="Login Illustration"
+          class="max-w-full h-auto object-cover shadow-md rounded-r-xl"
+        />
+      </div>
+    </div>
+    </div>
+
+
+
+    <!-- JavaScript -->
+    <script>
+  const adminToggle = document.getElementById("adminToggle");
+  const superAdminToggle = document.getElementById("superAdminToggle");
+  const adminForm = document.getElementById("adminForm");
+  const superAdminForm = document.getElementById("superAdminForm");
+
+  adminToggle.addEventListener("click", () => {
+    adminForm.classList.remove("hidden");
+    superAdminForm.classList.add("hidden");
+    adminToggle.classList.add("bg-[#f89e1b]", "text-white");
+    superAdminToggle.classList.remove("bg-[#f89e1b]", "text-white");
+    superAdminToggle.classList.add("text-gray-800");
+  });
+
+  superAdminToggle.addEventListener("click", () => {
+    superAdminForm.classList.remove("hidden");
+    adminForm.classList.add("hidden");
+    superAdminToggle.classList.add("bg-[#f89e1b]", "text-white");
+    adminToggle.classList.remove("bg-[#f89e1b]", "text-white");
+    adminToggle.classList.add("text-gray-800");
+  });
+
+  // Show/Hide Password
+  function togglePassword(id) {
+    const input = document.getElementById(id);
+    const btn = input.nextElementSibling;
+    if (input.type === "password") {
+      input.type = "text";
+      btn.textContent = "Hide";
+    } else {
+      input.type = "password";
+      btn.textContent = "Show";
+    }
+  }
+
+  // Admin Form Submission
+  document.getElementById("adminForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value.trim();
+
+    if (!email || !password) {
+      alert("Please enter both email and password.");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, role: "admin" }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.token) {
+        localStorage.setItem("authToken", data.token);
+        localStorage.setItem("userRole", data.role);
+        alert(data.message || "Login successful");
+        window.location.href = "../views/admin-dashboard.html";
+      } else {
+        alert(data.message || "Login failed");
+      }
+    } catch (err) {
+      alert("An error occurred. Please try again.");
+      console.error(err);
+    }
+  });
+
+  // Super Admin Form Submission
+  document.getElementById("superAdminForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const email = document.getElementById("superEmail").value.trim();
+    const password = document.getElementById("superPassword").value.trim();
+
+    if (!email || !password) {
+      alert("Please enter both super admin email and password.");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, role: "superadmin" }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.token) {
+        localStorage.setItem("authToken", data.token);
+        localStorage.setItem("userRole", data.role);
+        alert(data.message || "Login successful");
+        window.location.href = "../views/dashboard.html";
+      } else {
+        alert(data.message || "Login failed");
+      }
+    } catch (err) {
+      alert("An error occurred. Please try again.");
+      console.error(err);
+    }
+  });
+</script>
+
+  </body>
+</html>

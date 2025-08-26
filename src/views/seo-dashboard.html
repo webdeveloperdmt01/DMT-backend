@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SEO Executive Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.png" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+    .modal-overlay {
+      backdrop-filter: blur(6px);
+      background-color: rgba(0, 0, 0, 0.5);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #blogImagePreview {
+      max-height: 120px;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+
+<body style="font-family: 'Syne', sans-serif"
+  class="bg-gradient-to-br from-gray-100 to-gray-200 h-screen flex overflow-hidden">
+  <aside id="sidebar"
+    class="bg-white text-black w-64 fixed md:static h-full top-0 left-0 transform -translate-x-full md:translate-x-0 flex flex-col transition-transform duration-300 z-50">
+    <div class="flex items-center pb-2 md:pb-4 px-4 border-b-2 border-[#f89e1b]">
+      <img src="../assets/images/dmt-main-logo.png" alt="Digital Market Tap Logo" class="max-h-12 md:max-h-14 object-contain" />
+    </div>
+    <nav class="flex-1 p-4 space-y-2 text-base font-medium">
+      <a href="#"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Dashboard</a>
+      <a href="#" onclick="openModal('addBlogModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Add New
+        Blog</a>
+      <a href="#" onclick="openModal('manageBlogsModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Manage
+        Blogs</a>
+      <a href="#" onclick="openModal('categoriesTagsModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Manage Tags &
+        Categories</a>
+      <a href="#" onclick="openModal('blogSchedulerModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Scheduled
+        Posts</a>
+      <a href="#" onclick="seoModal_openModal('seoMetadataModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">SEO
+        Metadata</a>
+      <a href="#" onclick="openModal('activityModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Activity
+        Logs</a>
+      <a href="#" onclick="openModal('settingsModal')"
+        class="block px-1 py-2 rounded-lg hover:bg-gray-100 hover:translate-x-1 transition duration-200">Settings</a>
+    </nav>
+
+    <div class="p-4 border-t border-gray-200">
+      <button onclick="openModal('logoutModal')"
+        class="w-full px-4 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600 transition-all duration-200">
+        Logout
+      </button>
+    </div>
+  </aside>
+  
+<div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40 md:hidden" onclick="toggleSidebar()"></div>
+
+  <div class="flex-1 flex flex-col overflow-y-auto">
+    <header class="bg-white border-b-2 border-[#f89e1b] px-4 py-[10px] md:py-[19px] flex justify-between items-center sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button class="md:hidden text-2xl text-gray-600 hover:text-[#f89e1b] transition"
+          onclick="toggleSidebar()">☰</button>
+        <h1 id="greeting" class="text-sm md:text-xl lg:text-2xl font-bold text-gray-800 whitespace-nowrap">Good
+          Morning, SEO Executive!</h1>
+      </div>
+      <div
+        class="hidden sm:flex items-center bg-gray-100 rounded-full px-3 py-1.5 border border-gray-200 focus-within:border-[#f89e1b] focus-within:ring-1 focus-within:ring-[#f89e1b] transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1110.5 3a7.5 7.5 0 016.15 13.65z" />
+        </svg>
+        <input type="text" id="globalSearchInput" placeholder="Search blogs or tags..."
+          class="bg-transparent outline-none text-sm text-gray-700 pl-2 w-40 focus:w-56 transition-all duration-300" />
+      </div>
+    </header>
+
+  <section class="p-6 space-y-10">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+
+    <!-- Total Blogs -->
+    <div
+      class="bg-gradient-to-br from-purple-500 via-violet-400 to-pink-300 text-white rounded-xl shadow-lg p-6 transition-all flex flex-col items-start">
+      <h2 class="text-lg font-semibold mb-2">Total Blogs</h2>
+      <p id="totalBlogs" class="text-3xl font-bold mb-4">0</p>
+      <canvas id="chartBlogs" height="80"></canvas>
+    </div>
+
+    <!-- Published Blogs -->
+    <div
+      class="bg-gradient-to-br from-green-500 via-emerald-400 to-lime-300 text-white rounded-xl shadow-lg p-6 transition-all flex flex-col items-start">
+      <h2 class="text-lg font-semibold mb-2">Published Blogs</h2>
+      <p id="publishedBlogs" class="text-3xl font-bold mb-4">0</p>
+      <canvas id="chartPublished" height="80"></canvas>
+    </div>
+
+    <!-- Blog Views -->
+    <div
+      class="bg-gradient-to-br from-blue-500 via-sky-400 to-cyan-300 text-white rounded-xl shadow-lg p-6 transition-all flex flex-col items-start">
+      <h2 class="text-lg font-semibold mb-2">Blog Views (Last 7 months)</h2>
+      <p id="totalViews" class="text-3xl font-bold mb-4">0</p>
+      <canvas id="chartViews" height="80"></canvas>
+    </div>
+
+  </div>
+</section>
+
+  </div>
+
+  <!-- Manage Blogs Modal -->
+ <div id="manageBlogsModal" class="fixed inset-0 z-50 flex items-center justify-center px-3 hidden">
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('manageBlogsModal')"></div>
+  <div class="relative bg-white rounded-3xl p-4 md:p-6 w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-2xl z-50">
+    <div class="flex justify-between items-center mb-6">
+      <h2 id="modalHeading" class="text-2xl font-bold text-[#f89e1b]">Manage Blogs</h2>
+      <button onclick="closeModal('manageBlogsModal')"
+        class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded-lg font-semibold">&times;</button>
+    </div>
+    <div id="blogListSection">
+      <div class="flex justify-between items-center mb-4">
+        <input type="text" id="blogSearchInput" placeholder="Search blogs by title, tag or category..."
+          class="w-full mr-4 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"
+          oninput="renderBlogsTable()" />
+        <button onclick="openAddBlogForm()" class="bg-[#f89e1b] hover:bg-[#f89e1b] text-white px-3 py-2 rounded-lg text-nowrap text-sm">+ Add Blog</button>
+      </div>
+      <div class="overflow-x-auto max-h-[60vh] rounded-lg border border-gray-200">
+        <table class="min-w-full text-left border-collapse">
+          <thead class="bg-[#f89e1b] text-white sticky top-0">
+            <tr>
+              <th class="px-4 py-2">Title</th>
+              <th class="px-4 py-2">Tags</th>
+              <th class="px-4 py-2">Category</th>
+              <th class="px-4 py-2">Status</th>
+              <th class="px-4 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="blogsTableBody" class="bg-white"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-between items-center mt-4">
+        <button id="prevBlogPage"
+          class="px-4 py-1 md:py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+          onclick="changeBlogPage(-1)">Prev</button>
+        <p id="blogPageInfo" class="text-sm text-gray-700"></p>
+        <button id="nextBlogPage"
+          class="px-4 py-1 md:py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+          onclick="changeBlogPage(1)">Next</button>
+      </div>
+    </div>
+    <div id="blogFormSection" class="hidden">
+      <button onclick="closeAddBlogForm()" class="text-[#5c4dff] mb-4 font-semibold hover:underline">&larr; Back to Blog List</button>
+      <form id="blogForm" class="space-y-4" onsubmit="submitBlogForm(event)">
+        <div class="flex flex-col md:flex-row gap-4">
+          <input type="text" id="blogTitle" placeholder="Blog Title" required
+            class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]" />
+          <input type="date" id="blogDate" class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]" />
+        </div>
+        <div class="flex flex-col md:flex-row gap-4">
+          <select id="blogCategory" required
+            class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+            <option value="" disabled selected>Select Category</option>
+            <option value="SEO">SEO</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Content">Content</option>
+            <option value="Technical">Technical</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="text" id="blogTags" placeholder="Tags (comma separated)"
+            class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Blog Image</label>
+          <input type="file" id="blogImage" accept="image/*" onchange="previewImage(event)"
+            class="w-full mb-2" />
+          <img id="blogImagePreview" src="" class="hidden w-full rounded-lg border border-gray-200" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Content</label>
+          <textarea id="blogContent" rows="8"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"
+            placeholder="Write your blog content here..."></textarea>
+        </div>
+        <div>
+          <input type="text" id="blogMetaTitle" placeholder="SEO Meta Title"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b] mb-2" />
+          <textarea id="blogMetaDescription" rows="2" placeholder="SEO Meta Description"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]"></textarea>
+        </div>
+        <select id="blogStatus" required
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+          <option value="Draft">Draft</option>
+          <option value="Published">Published</option>
+          <option value="Archived">Archived</option>
+        </select>
+        <button type="submit"
+          class="bg-[#5c4dff] hover:bg-[#4539d3] text-white px-6 py-2 rounded-lg font-semibold transition-all">Save Blog</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+  <!-- Add Blog Modal -->
+<div id="addBlogModal" class="modal hidden px-4 sm:px-6">
+  <div class="modal-overlay fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"
+       onclick="closeModal('addBlogModal')"></div>
+  <div
+    class="modal-content relative z-50 bg-white rounded-xl p-4 md:p-6 max-w-3xl sm:max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-xl mx-auto mt-8 md:mt-10">
+    <button class="close-btn absolute top-3 right-4 text-gray-600 hover:text-gray-900 text-2xl font-bold" onclick="closeModal('addBlogModal')">&times;</button>
+    <h2 class="text-2xl sm:text-3xl font-bold mb-6 text-[#f89e1b] text-start md:text-center">Add New Blog</h2>
+    <form id="addBlogForm" onsubmit="submitAddBlogForm(event)" class="space-y-4">
+      <label class="block">
+        <span class="font-semibold">Title:</span>
+        <input type="text" id="addBlogTitle" name="title" required
+               class="w-full border rounded-xl px-3 py-2 focus:ring-[#f89e1b] focus:border-[#f89e1b]" />
+      </label>
+      <label class="block">
+        <span class="font-semibold">Date:</span>
+        <input type="date" id="addBlogDate" name="date" required
+               class="w-full border rounded-xl px-3 py-2 focus:ring-[#f89e1b] focus:border-[#f89e1b]" />
+      </label>
+      <label class="block">
+        <span class="font-semibold">Category:</span>
+        <select id="addBlogCategory" name="category" required
+                class="w-full border rounded-xl px-3 py-2 focus:ring-[#f89e1b] focus:border-[#f89e1b]">
+          <option value="" disabled selected>Select category</option>
+          <option value="SEO">SEO</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Content">Content</option>
+          <option value="Technical">Technical</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label class="block">
+        <span class="font-semibold">Tags (comma separated):</span>
+        <input type="text" id="addBlogTags" name="tags"
+               class="w-full border rounded-xl px-3 py-2 focus:ring-[#f89e1b] focus:border-[#f89e1b]" />
+      </label>
+      <label class="block">
+        <span class="font-semibold">Content:</span>
+        <div id="blogEditor" class="h-60 sm:h-72 bg-white border rounded-xl p-2"></div>
+      </label>
+      <label class="block">
+        <span class="font-semibold">Upload Cover Image:</span>
+        <input type="file" id="addBlogImage" accept="image/*"
+               class="w-full border rounded-xl px-3 py-2 focus:ring-[#f89e1b] focus:border-[#f89e1b]"
+               onchange="previewBlogImage(event)" />
+        <img id="blogImagePreview" class="mt-2 max-h-40 rounded-xl shadow-md hidden" />
+      </label>
+      <label class="block">
+        <span class="font-semibold">Status:</span>
+        <select id="addBlogStatus" name="status" required
+                class="w-full border rounded-xl px-3 py-2 focus:ring-[#f89e1b] focus:border-[#f89e1b]">
+          <option value="Draft">Draft</option>
+          <option value="Published">Published</option>
+          <option value="Archived">Archived</option>
+          <option value="Schedule">Schedule</option>
+        </select>
+      </label>
+      <button type="submit"
+              class="bg-[#f89e1b] hover:bg-yellow-600 text-white w-full sm:w-auto px-6 py-2 rounded-xl font-semibold transition">
+        Add Blog
+      </button>
+    </form>
+  </div>
+</div>
+
+  <!-- Manage Tags & Categories Modal -->
+<div id="categoriesTagsModal" class="fixed inset-0 z-50 flex items-center justify-center px-3 hidden">
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('categoriesTagsModal')"></div>
+  <div class="relative bg-white rounded-3xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl z-50">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg md:text-2xl font-bold text-[#f89e1b]">Manage Categories & Tags</h2>
+      <button onclick="closeModal('categoriesTagsModal')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded-lg font-semibold">
+        &times;
+      </button>
+    </div>
+    <div class="mb-6">
+      <h3 class="font-semibold mb-2">Categories</h3>
+      <div class="flex gap-2 mb-2">
+        <input type="text" id="newCategoryInput" placeholder="New category" class="flex-1 border rounded-xl px-3 py-1 md:py-2 focus:ring-[#f89e1b]" />
+        <button onclick="addCategory()" class="bg-[#f89e1b] text-white px-4 py-2 rounded-lg">Add</button>
+      </div>
+      <ul id="categoryList" class="space-y-1"></ul>
+    </div>
+    <div>
+      <h3 class="font-semibold mb-2">Tags</h3>
+      <div class="flex gap-2 mb-2">
+        <input type="text" id="newTagInput" placeholder="New tag" class="flex-1 border rounded-xl px-3 py-1 md:py-2 focus:ring-[#f89e1b]" />
+        <button onclick="addTag()" class="bg-[#f89e1b] text-white px-4 py-2 rounded-lg">Add</button>
+      </div>
+      <ul id="tagList" class="space-y-1"></ul>
+    </div>
+  </div>
+</div>
+
+  <!-- Scheduled Posts Modal -->
+  <div id="blogSchedulerModal" class="hidden fixed inset-0 z-50 px-3">
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm" onclick="closeBlogScheduler()"></div>
+    <div
+      class="relative bg-white rounded-xl p-4 md:p-6 max-w-5xl w-full mx-auto mt-10 shadow-lg overflow-y-auto z-50 max-h-[90vh]">
+      <button class="absolute top-3 right-4 text-gray-600 hover:text-gray-900 text-2xl font-bold"
+        onclick="closeBlogScheduler()">&times;</button>
+      <h2 class="text-xl md:text-2xl font-bold mb-2 text-[#f89e1b]">Blog Creator & Scheduler</h2>
+      <p class="text-gray-600 mb-4">Create, edit, and schedule blog posts with full customization.</p>
+      <div class="mb-6 border border-gray-200 p-4 rounded-lg bg-gray-50">
+        <h3 class="font-semibold mb-3 text-lg">Step 1: Create Blog</h3>
+        <input type="text" id="blogCreatorTitle" placeholder="Blog Title"
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+        <input type="text" id="blogTags" placeholder="Tags (comma separated)"
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+        <select id="blogCategory"
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+          <option value="">Select Category</option>
+          <option>Tech</option>
+          <option>Business</option>
+          <option>Lifestyle</option>
+          <option>Marketing</option>
+        </select>
+        <div class="flex flex-wrap gap-2 bg-white border border-gray-300 rounded-xl p-2 mb-3">
+          <button type="button" onclick="formatDoc('bold')" title="Bold" class="px-2 font-bold">B</button>
+          <button type="button" onclick="formatDoc('italic')" title="Italic" class="px-2 italic">I</button>
+          <button type="button" onclick="formatDoc('underline')" title="Underline" class="px-2 underline">U</button>
+          <button type="button" onclick="formatDoc('strikeThrough')" title="Strike" class="px-2">S̶</button>
+          <button type="button" onclick="formatDoc('insertUnorderedList')" title="Bulleted List" class="px-2">•
+            List</button>
+          <button type="button" onclick="formatDoc('insertOrderedList')" title="Numbered List" class="px-2">1.
+            List</button>
+          <button type="button" onclick="formatDoc('justifyLeft')" title="Align Left" class="px-2">⬅</button>
+          <button type="button" onclick="formatDoc('justifyCenter')" title="Align Center" class="px-2">⬍</button>
+          <button type="button" onclick="formatDoc('justifyRight')" title="Align Right" class="px-2">➡</button>
+          <button type="button" onclick="formatDoc('createLink', prompt('Enter URL'))" title="Insert Link"
+            class="px-2">🔗</button>
+          <button type="button" onclick="formatDoc('insertImage', prompt('Enter Image URL'))" title="Insert Image"
+            class="px-2">🖼</button>
+          <div class="w-full border-t my-2"></div>
+          <select onchange="formatDoc('formatBlock', this.value)" class="border px-2 rounded">
+            <option value="">Paragraph</option>
+            <option value="h1">H1</option>
+            <option value="h2">H2</option>
+            <option value="h3">H3</option>
+          </select>
+          <select onchange="formatDoc('fontSize', this.value)" class="border px-2 rounded">
+            <option value="3">Normal</option>
+            <option value="5">Large</option>
+            <option value="7">Huge</option>
+          </select>
+          <input type="color" onchange="formatDoc('foreColor', this.value)" title="Text Color">
+          <input type="color" onchange="formatDoc('hiliteColor', this.value)" title="Highlight Color">
+          <button type="button" onclick="formatDoc('insertHorizontalRule')" title="Horizontal Line"
+            class="px-2">―</button>
+          <button type="button" onclick="formatDoc('formatBlock','blockquote')" title="Quote" class="px-2">❝ ❞</button>
+          <button type="button" onclick="formatDoc('removeFormat')" title="Clear Formatting" class="px-2">⨉</button>
+          <button type="button" onclick="formatDoc('undo')" title="Undo" class="px-2">↺</button>
+          <button type="button" onclick="formatDoc('redo')" title="Redo" class="px-2">↻</button>
+        </div>
+        <div id="blogCreatorContent" contenteditable="true"
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 min-h-[150px] bg-white focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+        </div>
+        <input type="file" id="blogCreatorImages" accept="image/*" multiple
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 bg-white" onchange="previewImages(event)">
+        <div id="imagePreview" class="flex flex-wrap gap-3"></div>
+      </div>
+      <div class="mb-6 border border-gray-200 p-4 rounded-xl bg-gray-50">
+        <h3 class="font-semibold mb-3 text-lg">Step 2: Schedule Blog</h3>
+        <input type="date" id="blogScheduleDate"
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+        <select id="blogScheduleStatus"
+          class="border border-gray-300 px-3 py-2 rounded-xl w-full mb-3 focus:outline-none focus:ring-2 focus:ring-[#f89e1b]">
+          <option value="Scheduled">Scheduled</option>
+          <option value="Draft">Draft</option>
+          <option value="Published">Published</option>
+        </select>
+        <button onclick="addBlogSchedule()"
+          class="bg-[#f89e1b] text-white px-4 py-2 rounded-xl hover:bg-orange-500 transition duration-200 w-full sm:w-auto">
+          Save Blog & Schedule
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full border-collapse border border-gray-200">
+          <thead>
+            <tr class="bg-[#f89e1b] text-white">
+              <th class="px-4 py-2 border border-gray-200">Title</th>
+              <th class="px-4 py-2 border border-gray-200">Date</th>
+              <th class="px-4 py-2 border border-gray-200">Status</th>
+              <th class="px-4 py-2 border border-gray-200">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="blogScheduleTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEO Metadata Modal -->
+  <div id="seoMetadataModal"
+    class="fixed inset-0 hidden z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ease-out">
+    <div id="seoMetadataContent" class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl transform transition-all duration-300 ease-out scale-95 opacity-0 
+              max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex justify-between items-center px-6 py-4 border-b border-gray-200 flex-shrink-0">
+        <h2 class="text-xl font-bold text-[#f89e1b] tracking-wide">SEO Metadata</h2>
+        <button onclick="seoModal_closeModal()"
+          class="text-gray-400 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="px-6 py-5 space-y-5 overflow-y-auto flex-grow">
+        <p class="text-gray-600 text-sm">Manage SEO titles & descriptions for your blog posts below.</p>
+        <div>
+          <label for="seoBlogTitle" class="block font-semibold text-gray-800 mb-1">Blog Title</label>
+          <input type="text" id="seoBlogTitle"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-[#f89e1b] focus:border-[#f89e1b] outline-none transition"
+            placeholder="Enter blog title" />
+        </div>
+        <div>
+          <label for="seoMetaTitle" class="block font-semibold text-gray-800 mb-1">Meta Title</label>
+          <input type="text" id="seoMetaTitle"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-[#f89e1b] focus:border-[#f89e1b] outline-none transition"
+            placeholder="Enter meta title" />
+        </div>
+        <div>
+          <label for="seoMetaDescription" class="block font-semibold text-gray-800 mb-1">Meta Description</label>
+          <textarea id="seoMetaDescription" rows="3"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-[#f89e1b] focus:border-[#f89e1b] outline-none resize-none transition"
+            placeholder="Enter meta description"></textarea>
+        </div>
+        <p id="seoErrorMsg" class="text-red-500 text-xs hidden">⚠ All fields are required.</p>
+        <p id="seoSuccessMsg" class="text-green-500 hidden">SEO Metadata saved successfully!</p>
+        <div class="flex flex-col sm:flex-row justify-between gap-3 pt-2">
+          <button onclick="seoHistory_openModal()"
+            class="bg-black hover:bg-[#f89e1b] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-md transition">
+            📜 View Full History
+          </button>
+          <button onclick="seoModal_saveMetadata()"
+            class="bg-[#f89e1b] hover:bg-black text-white px-6 py-2 rounded-lg font-semibold text-sm shadow-md transition">
+            Save Metadata
+          </button>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex-shrink-0">
+        <h3 class="font-semibold text-gray-800 mb-2">Activity Log</h3>
+        <div id="activityLogContent" class="text-xs text-gray-700 space-y-1">
+          <p class="text-gray-400">No activity recorded yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="seoHistoryModal"
+    class="fixed inset-0 hidden z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ease-out">
+    <div id="seoHistoryContent" class="bg-white rounded-2xl w-full max-w-lg shadow-2xl transform transition-all duration-300 ease-out scale-95 opacity-0 
+              max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex justify-between items-center px-6 py-4 border-b border-gray-200 flex-shrink-0">
+        <h2 class="text-xl font-bold text-blue-500 tracking-wide">SEO Activity History</h2>
+        <button onclick="seoHistory_closeModal()"
+          class="text-gray-400 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="px-6 py-5 space-y-2 overflow-y-auto flex-grow" id="seoHistoryLogs">
+        <p class="text-gray-400">No history yet.</p>
+      </div>
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end flex-shrink-0">
+        <button onclick="seoHistory_clearLogs()"
+          class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md transition">
+          Clear History
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Logs Modal -->
+  <div id="activityModal" class="modal hidden px-3">
+    <div class="modal-overlay fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"
+      onclick="closeModal('activityModal')"></div>
+    <div class="modal-content relative z-50 bg-white rounded-xl p-4 md:p-6 max-w-5xl w-full overflow-y-auto shadow-lg mx-auto mt-10">
+      <button class="close-btn absolute top-3 right-4 text-gray-600 hover:text-gray-900 text-2xl font-bold"
+        onclick="closeModal('activityModal')">&times;</button>
+      <h2 class="text-2xl font-bold mb-4 text-[#f89e1b]">Activity Logs</h2>
+      <div id="activityLogContent" class="max-h-[60vh] overflow-y-auto border rounded-xl p-2 md:p-4 bg-gray-50 text-gray-800">
+        <p class="text-gray-600">No activity recorded yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden fixed inset-0 z-50 flex items-center justify-center px-3">
+    <div class="modal-overlay absolute inset-0 bg-black bg-opacity-40 backdrop-blur-sm"
+      onclick="closeModal('settingsModal')"></div>
+    <div
+      class="modal-content relative bg-white rounded-2xl px-4 pt-4 pb-6 md:p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-50 border border-gray-300">
+      <button class="close-btn absolute top-3 right-4 text-gray-500 hover:text-[#f89e1b] text-2xl font-bold"
+        onclick="closeModal('settingsModal')">&times;</button>
+      <h2 class="text-xl md:text-2xl font-bold mb-6 text-[#f89e1b]">SEO Executive Settings</h2>
+      <form id="settingsForm" class="space-y-6">
+        <div class="border-b border-gray-300 pb-4 space-y-3">
+          <h3 class="text-lg font-semibold text-[#f89e1b] mb-3">Profile Details</h3>
+          <label class="block space-y-1">
+            <span>User Name:</span>
+            <input type="text" id="settingsUserName"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]"
+              required />
+          </label>
+          <label class="block space-y-1">
+            <span>Email:</span>
+            <input type="email" id="settingsEmail"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]"
+              required />
+          </label>
+          <label class="block space-y-1">
+            <span>Role:</span>
+            <select id="settingsRole"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Role</option>
+              <option value="seo_executive">SEO Executive</option>
+              <option value="content_writer">Blogs Writer</option>
+            </select>
+          </label>
+        </div>
+        <div class="border-b border-gray-300 pb-4 space-y-3">
+          <h3 class="text-lg font-semibold text-[#f89e1b] mb-3">SEO Preferences</h3>
+          <label class="block space-y-1">
+            <span>Target Country:</span>
+            <select id="targetCountry"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Country</option>
+              <option value="india">India</option>
+              <option value="germany">Germany</option>
+              <option value="us">United States</option>
+              <option value="uk">United Kingdom</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Default Search Engine:</span>
+            <select id="searchEngine"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Search Engine</option>
+              <option value="google">Google</option>
+              <option value="bing">Bing</option>
+              <option value="yahoo">Yahoo</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Default Keyword Tool:</span>
+            <select id="keywordTool"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Tool</option>
+              <option value="gkp">Google Keyword Planner</option>
+              <option value="ahrefs">Ahrefs</option>
+              <option value="semrush">SEMRush</option>
+            </select>
+          </label>
+        </div>
+        <div class="border-b border-gray-300 pb-4 space-y-3">
+          <h3 class="text-lg font-semibold text-[#f89e1b] mb-3">Alerts & Notifications</h3>
+          <label class="block space-y-1">
+            <span>Keyword Ranking Alerts:</span>
+            <select id="keywordAlerts"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Frequency</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Backlink Changes Alerts:</span>
+            <select id="backlinkAlerts"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Frequency</option>
+              <option value="instant">Instant</option>
+              <option value="weekly">Weekly</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Site Downtime Alerts:</span>
+            <select id="downtimeAlerts"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Frequency</option>
+              <option value="instant">Instant</option>
+              <option value="hourly">Hourly</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+        </div>
+        <div class="space-y-3">
+          <h3 class="text-lg font-semibold text-[#f89e1b] mb-3">Reporting</h3>
+          <label class="block space-y-1">
+            <span>Preferred Report Format:</span>
+            <select id="reportFormat"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Format</option>
+              <option value="pdf">PDF</option>
+              <option value="excel">Excel</option>
+              <option value="csv">CSV</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Automatic Report Email:</span>
+            <select id="autoReport"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Option</option>
+              <option value="on">On</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Report Delivery Time:</span>
+            <select id="reportTime"
+              class="w-full border border-gray-300 rounded-xl px-3 md:px-4 py-2 md:py-3 focus:ring-[#f89e1b]" required>
+              <option value="">Select Time</option>
+              <option value="morning">Morning</option>
+              <option value="evening">Evening</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" onclick="saveSettings()"
+          class="bg-[#f89e1b] hover:bg-black text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold transition">Update
+          Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Logout Modal -->
+  <div id="logoutModal" class="modal hidden px-3">
+    <div class="modal-overlay fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-40"
+      onclick="closeModal('logoutModal')"></div>
+    <div
+      class="modal-content relative z-50 bg-white rounded-xl p-6 max-w-md w-full overflow-y-auto shadow-lg mx-auto mt-10 text-center">
+      <button class="close-btn absolute top-3 right-4 text-gray-600 hover:text-gray-900 text-2xl font-bold"
+        onclick="closeModal('logoutModal')">&times;</button>
+      <h2 class="text-2xl font-bold mb-6 text-[#f89e1b]">Confirm Logout</h2>
+      <p class="mb-6">Are you sure you want to logout?</p>
+      <div class="flex justify-center gap-4">
+        <button onclick="confirmLogout()"
+          class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded font-semibold transition">Logout</button>
+        <button onclick="closeModal('logoutModal')"
+          class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-2 rounded font-semibold transition">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- JAVASCRIPT -->
+
+
+
+  <!--BLOG DASHBOARD DATA & VARIABLES-->
+  <script>
+    // Blog data
+    let blogs = [
+      { id: 1, title: 'How to Improve SEO Ranking', category: 'SEO', tags: ['SEO', 'Marketing'], status: 'Published', metaTitle: 'Improve SEO Ranking Tips', metaDescription: 'Tips to improve SEO ranking effectively.', views: 520, imageSrc: '' },
+      { id: 2, title: 'Content Marketing Strategies', category: 'Marketing', tags: ['Content', 'Marketing'], status: 'Draft', metaTitle: 'Content Strategies for SEO', metaDescription: 'Effective content marketing strategies.', views: 120, imageSrc: '' },
+      { id: 3, title: 'Keyword Research Best Practices', category: 'SEO', tags: ['SEO', 'Keywords'], status: 'Published', metaTitle: 'Keyword Research Guide', metaDescription: 'How to do keyword research.', views: 430, imageSrc: '' },
+      { id: 4, title: 'Backlink Building Techniques', category: 'SEO', tags: ['SEO', 'Backlinks'], status: 'Published', metaTitle: 'Effective Backlink Strategies', metaDescription: 'Best backlink building techniques.', views: 390, imageSrc: '' },
+      { id: 5, title: 'SEO Metadata Optimization', category: 'SEO', tags: ['SEO', 'Metadata'], status: 'Draft', metaTitle: 'Optimize SEO Metadata', metaDescription: 'How to optimize metadata for SEO.', views: 70, imageSrc: '' },
+      { id: 6, title: 'How to Write Engaging Meta Descriptions', category: 'SEO', tags: ['SEO', 'Meta Description'], status: 'Published', metaTitle: 'Meta Description Writing Tips', metaDescription: 'Tips for writing meta descriptions.', views: 215, imageSrc: '' },
+    ];
+
+    // Pagination
+    let currentBlogPage = 1;
+    const blogsPerPage = 4;
+    let editingBlogId = null;
+
+    // Categories & Tags
+    let categories = ['SEO', 'Marketing', 'Content', 'Technical', 'Other'];
+    let tags = ['Optimization', 'Google', 'Backlinks', 'Keywords'];
+
+    // Scheduled Posts
+    let scheduledPosts = [
+      { title: "SEO Trends 2025", date: "2025-09-01", status: "Scheduled" },
+      { title: "Content Marketing Tips", date: "2025-09-15", status: "Scheduled" },
+    ];
+
+    const activityLogs = [
+      "User logged in",
+      "Blog 'SEO Trends 2025' published",
+      "Category 'Marketing' added",
+      "Tag 'Backlinks' removed",
+      "Scheduled post 'Content Marketing Tips' edited",
+    ];
+  </script>
+
+  <!--SIDEBAR TOGGLE FUNCTIONALITY-->
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+  </script>
+
+  <!--MODAL OPEN/CLOSE FUNCTIONS-->
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      if (id === 'manageBlogsModal') {
+        document.getElementById('blogSearchInput').value = '';
+        currentBlogPage = 1;
+        renderBlogsTable();
+        showBlogListSection();
+      } else if (id === 'categoriesTagsModal') {
+        renderCategoryList();
+        renderTagList();
+      } else if (id === 'scheduledPostsModal') {
+        renderScheduledPosts();
+      } else if (id === 'activityModal') {
+        renderActivityLogs();
+      }
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll('.modal:not(.hidden)').forEach(modal => modal.classList.add('hidden'));
+        document.body.style.overflow = '';
+      }
+    });
+  </script>
+
+  <!--BLOG MANAGEMENT FUNCTIONS-->
+<script>
+let blogData = [];
+let blogPage = 1;
+const blogsPerPageCount = 5;
+let currentEditingBlogId = null;
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+} 
+function renderBlogsTable() {
+  const tbody = document.getElementById('blogsTableBody');
+  const search = document.getElementById('blogSearchInput').value.toLowerCase();
+  let filteredBlogs = blogData.filter(
+    b => b.title.toLowerCase().includes(search) ||
+         b.tags.some(t => t.toLowerCase().includes(search)) ||
+         (b.category && b.category.toLowerCase().includes(search))
+  );
+  const totalPages = Math.ceil(filteredBlogs.length / blogsPerPageCount) || 1;
+  if (blogPage > totalPages) blogPage = totalPages;
+  const start = (blogPage - 1) * blogsPerPageCount;
+  const paginatedBlogs = filteredBlogs.slice(start, start + blogsPerPageCount);
+  tbody.innerHTML = '';
+  paginatedBlogs.forEach(blog => {
+    const tr = document.createElement('tr');
+    tr.className = 'border-b';
+    const statusColor = {
+      'Published': 'bg-green-100 text-green-700',
+      'Draft': 'bg-yellow-100 text-yellow-700',
+      'Archived': 'bg-gray-100 text-gray-700'
+    }[blog.status] || 'bg-gray-100 text-gray-700';
+    tr.innerHTML = `
+      <td class="px-4 py-2 font-semibold">${blog.title}</td>
+      <td class="px-4 py-2">${blog.tags.join(', ')}</td>
+      <td class="px-4 py-2">${blog.category || '-'}</td>
+      <td class="px-4 py-2">
+        <span class="px-2 py-1 rounded-full text-xs font-semibold ${statusColor}">${blog.status}</span>
+      </td>
+      <td class="px-4 py-2 space-x-2">
+        <button onclick="openEditBlogForm(${blog.id})" class="bg-[#5c4dff] text-white rounded px-3 py-1 hover:bg-[#4539d3] text-sm">Edit</button>
+        <button onclick="deleteBlog(${blog.id})" class="bg-red-500 text-white rounded px-3 py-1 hover:bg-red-600 text-sm">Delete</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('blogPageInfo').textContent = `Page ${blogPage} of ${totalPages}`;
+  document.getElementById('prevBlogPage').disabled = blogPage <= 1;
+  document.getElementById('nextBlogPage').disabled = blogPage >= totalPages;
+}
+function deleteBlog(id) {
+  if (confirm('Are you sure you want to delete this blog?')) {
+    blogData = blogData.filter(b => b.id !== id);
+    renderBlogsTable();
+  }
+}
+function changeBlogPage(direction) {
+  blogPage += direction;
+  renderBlogsTable();
+}
+function showBlogListSection() {
+  document.getElementById('blogListSection').classList.remove('hidden');
+  document.getElementById('blogFormSection').classList.add('hidden');
+  currentEditingBlogId = null;
+  resetBlogForm();
+}
+function showBlogFormSection() {
+  document.getElementById('blogListSection').classList.add('hidden');
+  document.getElementById('blogFormSection').classList.remove('hidden');
+}
+function openAddBlogForm() {
+  currentEditingBlogId = null;
+  resetBlogForm();
+  document.getElementById('modalHeading').textContent = "Add New Blog";
+  showBlogFormSection();
+}
+function openEditBlogForm(id) {
+  const blog = blogData.find(b => b.id === id);
+  if (!blog) return alert('Blog not found');
+  currentEditingBlogId = id;
+  document.getElementById('modalHeading').textContent = "Edit Blog";
+  showBlogFormSection();
+
+  document.getElementById('blogTitle').value = blog.title;
+  document.getElementById('blogDate').value = blog.date || '';
+  document.getElementById('blogCategory').value = blog.category || '';
+  document.getElementById('blogTags').value = blog.tags.join(', ');
+  document.getElementById('blogContent').value = blog.content || '';
+  document.getElementById('blogMetaTitle').value = blog.metaTitle || '';
+  document.getElementById('blogMetaDescription').value = blog.metaDescription || '';
+  document.getElementById('blogStatus').value = blog.status || 'Draft';
+  if (blog.imageSrc) {
+    document.getElementById('blogImagePreview').src = blog.imageSrc;
+    document.getElementById('blogImagePreview').classList.remove('hidden');
+  } else {
+    document.getElementById('blogImagePreview').src = '';
+    document.getElementById('blogImagePreview').classList.add('hidden');
+  }
+  document.getElementById('blogImage').value = '';
+}
+function closeAddBlogForm() {
+  showBlogListSection();
+}
+function resetBlogForm() {
+  document.getElementById('blogForm').reset();
+  document.getElementById('blogImagePreview').src = '';
+  document.getElementById('blogImagePreview').classList.add('hidden');
+  document.getElementById('blogContent').value = '';
+}
+function previewImage(event) {
+  const input = event.target;
+  const preview = document.getElementById('blogImagePreview');
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      preview.src = e.target.result;
+      preview.classList.remove('hidden');
+    };
+    reader.readAsDataURL(input.files[0]);
+  } else {
+    preview.src = '';
+    preview.classList.add('hidden');
+  }
+}
+function submitBlogForm(event) {
+  event.preventDefault();
+
+  const title = document.getElementById('blogTitle').value.trim();
+  const date = document.getElementById('blogDate').value;
+  const category = document.getElementById('blogCategory').value;
+  const tags = document.getElementById('blogTags').value.split(',').map(t => t.trim()).filter(t => t);
+  const content = document.getElementById('blogContent').value.trim();
+  const metaTitle = document.getElementById('blogMetaTitle').value.trim();
+  const metaDescription = document.getElementById('blogMetaDescription').value.trim();
+  const status = document.getElementById('blogStatus').value;
+  const imageSrc = document.getElementById('blogImagePreview').src || '';
+
+  if (currentEditingBlogId) {
+    const index = blogData.findIndex(b => b.id === currentEditingBlogId);
+    if (index !== -1) {
+      blogData[index] = { ...blogData[index], title, date, category, tags, content, metaTitle, metaDescription, status, imageSrc };
+      alert('Blog updated successfully!');
+    }
+  } else {
+    const newId = blogData.length ? Math.max(...blogData.map(b => b.id)) + 1 : 1;
+    blogData.push({ id: newId, title, date, category, tags, content, metaTitle, metaDescription, status, imageSrc, views: 0 });
+    alert('Blog added successfully!');
+  }
+  renderBlogsTable();
+  showBlogListSection();
+}
+renderBlogsTable();
+</script>
+
+  <!-- DASHBOARD METRICS & MINI CHARTS-->
+  <script>
+    function updateDashboardMetrics() {
+      document.getElementById('totalBlogs').textContent = blogs.length;
+      document.getElementById('publishedBlogs').textContent = blogs.filter(b => b.status === 'Published').length;
+      document.getElementById('totalViews').textContent = blogs.reduce((sum, b) => sum + b.views, 0);
+    }
+
+    function createMiniChart(id, data, color) {
+      const ctx = document.getElementById(id).getContext('2d');
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+          datasets: [{
+            data,
+            borderColor: color,
+            borderWidth: 2,
+            fill: true,
+            backgroundColor: color + '40',
+            tension: 0.4,
+            pointRadius: 0,
+          }],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { x: { display: true }, y: { display: true, beginAtZero: true } },
+        },
+      });
+    }
+  </script>
+
+  <!--CATEGORY & TAG MANAGEMENT-->
+  <script>
+  function openModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+let blogCategories = [];
+let blogTags = [];
+function renderCategoryList() {
+  const list = document.getElementById('categoryList');
+  list.innerHTML = '';
+  blogCategories.forEach((cat, i) => {
+    const li = document.createElement('li');
+    li.className = 'flex justify-between items-center py-1 px-2 hover:bg-gray-100 rounded cursor-pointer';
+    li.innerHTML = `${cat} <button onclick="removeCategory(${i})" class="text-red-500 font-bold">&times;</button>`;
+    list.appendChild(li);
+  });
+}
+function addCategory() {
+  const input = document.getElementById('newCategoryInput');
+  const val = input.value.trim();
+  if (val && !blogCategories.includes(val)) {
+    blogCategories.push(val);
+    renderCategoryList();
+    input.value = '';
+  }
+}
+function removeCategory(index) {
+  blogCategories.splice(index, 1);
+  renderCategoryList();
+}
+function renderTagList() {
+  const list = document.getElementById('tagList');
+  list.innerHTML = '';
+  blogTags.forEach((tag, i) => {
+    const li = document.createElement('li');
+    li.className = 'flex justify-between items-center py-1 px-2 hover:bg-gray-100 rounded cursor-pointer';
+    li.innerHTML = `${tag} <button onclick="removeTag(${i})" class="text-red-500 font-bold">&times;</button>`;
+    list.appendChild(li);
+  });
+}
+function addTag() {
+  const input = document.getElementById('newTagInput');
+  const val = input.value.trim();
+  if (val && !blogTags.includes(val)) {
+    blogTags.push(val);
+    renderTagList();
+    input.value = '';
+  }
+}
+function removeTag(index) {
+  blogTags.splice(index, 1);
+  renderTagList();
+}
+</script>
+
+  <!--SCHEDULED POSTS MANAGEMENT-->
+  <script>
+    let blogScheduleList = JSON.parse(localStorage.getItem('blogScheduleList') || "[]");
+    function formatDoc(cmd, value = null) {
+      document.execCommand(cmd, false, value);
+    }
+    function previewImages(event) {
+      const preview = document.getElementById('imagePreview');
+      preview.innerHTML = '';
+      Array.from(event.target.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = "w-20 h-20 object-cover rounded border";
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function renderBlogSchedules() {
+      const tbody = document.getElementById('blogScheduleTableBody');
+      tbody.innerHTML = '';
+      if (!blogScheduleList.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray-500 py-4">No scheduled blogs yet.</td></tr>`;
+        return;
+      }
+      blogScheduleList.forEach((post, index) => {
+        tbody.innerHTML += `
+      <tr>
+        <td class="px-4 py-2 border">${post.title}</td>
+        <td class="px-4 py-2 border">${post.date}</td>
+        <td class="px-4 py-2 border">${post.status}</td>
+        <td class="px-4 py-2 border flex gap-2">
+          <button onclick="editBlog(${index})" class="bg-blue-500 text-white px-3 py-1 rounded">Edit</button>
+          ${post.status !== 'Published' ?
+            `<button onclick="publishBlog(${index})" class="bg-green-500 text-white px-3 py-1 rounded">Publish</button>` : ''}
+          <button onclick="deleteBlog(${index})" class="bg-red-500 text-white px-3 py-1 rounded">Delete</button>
+        </td>
+      </tr>
+    `;
+      });
+    }
+    function addBlogSchedule() {
+      const title = document.getElementById('blogCreatorTitle').value.trim();
+      const content = document.getElementById('blogCreatorContent').innerHTML.trim();
+      const date = document.getElementById('blogScheduleDate').value;
+      const status = document.getElementById('blogScheduleStatus').value;
+      const tags = document.getElementById('blogTags').value.trim();
+      const category = document.getElementById('blogCategory').value;
+
+      if (!title || !content || !date) {
+        alert("Title, content, and date are required.");
+        return;
+      }
+
+      const images = [];
+      const files = document.getElementById('blogCreatorImages').files;
+      for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          images.push(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      blogScheduleList.push({ title, content, images, date, status, tags, category });
+      localStorage.setItem('blogScheduleList', JSON.stringify(blogScheduleList));
+
+      resetForm();
+      renderBlogSchedules();
+    }
+    function resetForm() {
+      document.getElementById('blogCreatorTitle').value = '';
+      document.getElementById('blogCreatorContent').innerHTML = '';
+      document.getElementById('blogCreatorImages').value = '';
+      document.getElementById('blogScheduleDate').value = '';
+      document.getElementById('blogScheduleStatus').value = 'Scheduled';
+      document.getElementById('blogTags').value = '';
+      document.getElementById('blogCategory').value = '';
+      document.getElementById('imagePreview').innerHTML = '';
+    }
+    function publishBlog(index) {
+      blogScheduleList[index].status = 'Published';
+      localStorage.setItem('blogScheduleList', JSON.stringify(blogScheduleList));
+      renderBlogSchedules();
+    }
+    function editBlog(index) {
+      const post = blogScheduleList[index];
+      document.getElementById('blogCreatorTitle').value = post.title;
+      document.getElementById('blogCreatorContent').innerHTML = post.content;
+      document.getElementById('blogScheduleDate').value = post.date;
+      document.getElementById('blogScheduleStatus').value = post.status;
+      document.getElementById('blogTags').value = post.tags;
+      document.getElementById('blogCategory').value = post.category;
+      blogScheduleList.splice(index, 1);
+      localStorage.setItem('blogScheduleList', JSON.stringify(blogScheduleList));
+      renderBlogSchedules();
+    }
+    function deleteBlog(index) {
+      if (confirm("Delete this blog?")) {
+        blogScheduleList.splice(index, 1);
+        localStorage.setItem('blogScheduleList', JSON.stringify(blogScheduleList));
+        renderBlogSchedules();
+      }
+    }
+    function openBlogScheduler() {
+      document.getElementById('blogSchedulerModal').classList.remove('hidden');
+      renderBlogSchedules();
+    }
+    function closeBlogScheduler() {
+      document.getElementById('blogSchedulerModal').classList.add('hidden');
+    }
+  </script>
+
+  <!--ACTIVITY LOGS-->
+  <script>
+    function renderActivityLogs() {
+      const container = document.getElementById('activityLogContent');
+      container.innerHTML = '';
+      activityLogs.forEach(log => {
+        const p = document.createElement('p');
+        p.textContent = log;
+        p.className = 'mb-2';
+        container.appendChild(p);
+      });
+    }
+  </script>
+
+  <!--SEO METADATA MANAGEMENT-->
+  <script>
+    (function () {
+      let seoModal_activityLogs = JSON.parse(localStorage.getItem('seoLogs') || '[]');
+      window.seoModal_openModal = function () {
+        const modal = document.getElementById('seoMetadataModal');
+        const content = document.getElementById('seoMetadataContent');
+        modal.classList.remove('hidden');
+        setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+        seoModal_renderActivityLogs();
+      };
+      window.seoModal_closeModal = function () {
+        const modal = document.getElementById('seoMetadataModal');
+        const content = document.getElementById('seoMetadataContent');
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+      };
+      window.seoModal_saveMetadata = function () {
+        const blogTitle = document.getElementById('seoBlogTitle').value.trim();
+        const metaTitle = document.getElementById('seoMetaTitle').value.trim();
+        const metaDescription = document.getElementById('seoMetaDescription').value.trim();
+        const errorMsg = document.getElementById('seoErrorMsg');
+        const successMsg = document.getElementById('seoSuccessMsg');
+
+        if (!blogTitle || !metaTitle || !metaDescription) {
+          errorMsg.classList.remove('hidden');
+          return;
+        }
+        errorMsg.classList.add('hidden');
+        const timestamp = new Date().toLocaleString();
+        const log = `SEO Metadata updated for "${blogTitle}" at ${timestamp}`;
+        seoModal_activityLogs.unshift(log);
+        localStorage.setItem('seoLogs', JSON.stringify(seoModal_activityLogs));
+        seoModal_renderActivityLogs();
+        successMsg.classList.remove('hidden');
+        successMsg.textContent = "SEO Metadata saved successfully!";
+        setTimeout(() => {
+          successMsg.classList.add('hidden');
+          seoModal_closeModal();
+        }, 2000);
+      };
+      function seoModal_renderActivityLogs() {
+        const container = document.getElementById('activityLogContent');
+        container.innerHTML = '';
+        if (seoModal_activityLogs.length === 0) {
+          container.innerHTML = '<p class="text-gray-400">No activity recorded yet.</p>';
+          return;
+        }
+        seoModal_activityLogs.slice(0, 3).forEach(log => {
+          const p = document.createElement('p');
+          p.textContent = log;
+          container.appendChild(p);
+        });
+      }
+      window.seoHistory_openModal = function () {
+        seoHistory_renderLogs();
+        const modal = document.getElementById('seoHistoryModal');
+        const content = document.getElementById('seoHistoryContent');
+        modal.classList.remove('hidden');
+        setTimeout(() => content.classList.remove('scale-95', 'opacity-0'), 10);
+      };
+      window.seoHistory_closeModal = function () {
+        const modal = document.getElementById('seoHistoryModal');
+        const content = document.getElementById('seoHistoryContent');
+        content.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+      };
+      window.seoHistory_clearLogs = function () {
+        seoModal_activityLogs = [];
+        localStorage.removeItem('seoLogs');
+        seoHistory_renderLogs();
+        seoModal_renderActivityLogs();
+      };
+      function seoHistory_renderLogs() {
+        const container = document.getElementById('seoHistoryLogs');
+        container.innerHTML = '';
+        if (seoModal_activityLogs.length === 0) {
+          container.innerHTML = '<p class="text-gray-400">No history yet.</p>';
+          return;
+        }
+        seoModal_activityLogs.forEach(log => {
+          const div = document.createElement('div');
+          div.className = "bg-gray-100 p-2 rounded-lg shadow-sm text-sm text-gray-700";
+          div.textContent = log;
+          container.appendChild(div);
+        });
+      }
+    })();
+  </script>
+
+  <!--SETTINGS MANAGEMENT-->
+  <script>
+    function saveSettings() {
+      const form = document.getElementById('settingsForm');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const settings = {
+        userName: document.getElementById('settingsUserName').value.trim(),
+        email: document.getElementById('settingsEmail').value.trim(),
+        role: document.getElementById('settingsRole').value,
+        targetCountry: document.getElementById('targetCountry').value,
+        searchEngine: document.getElementById('searchEngine').value,
+        keywordTool: document.getElementById('keywordTool').value,
+        keywordAlerts: document.getElementById('keywordAlerts').value,
+        backlinkAlerts: document.getElementById('backlinkAlerts').value,
+        downtimeAlerts: document.getElementById('downtimeAlerts').value,
+        reportFormat: document.getElementById('reportFormat').value,
+        autoReport: document.getElementById('autoReport').value,
+        reportTime: document.getElementById('reportTime').value
+      };
+      localStorage.setItem('seoSettings', JSON.stringify(settings));
+      const successMsg = document.createElement('div');
+      successMsg.textContent = "Settings updated successfully!!!";
+      successMsg.className = "fixed top-5 right-5 bg-green-500 text-white px-4 py-2 rounded shadow-lg animate-fadeIn";
+      document.body.appendChild(successMsg);
+      setTimeout(() => {
+        successMsg.remove();
+      }, 2000);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('settingsForm');
+      if (form) {
+        form.querySelectorAll('input, select').forEach(field => {
+          field.addEventListener('change', saveSettings);
+        });
+      }
+    });
+  </script>
+
+  <!--LOGOUT FUNCTIONALITY-->
+  <script>
+    function confirmLogout() {
+      localStorage.removeItem("authToken");
+      sessionStorage.removeItem("authToken");
+      closeModal('logoutModal');
+      alert('Logged out successfully.');
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <!--INITIALIZATION-->
+  <script>
+    updateDashboardMetrics();
+    createMiniChart('chartBlogs', [20, 25, 30, 35, 45, 55, 60, 65], '#a855f7');
+    createMiniChart('chartPublished', [15, 18, 21, 23, 28, 30, 33, 35], '#22c55e');
+    createMiniChart('chartViews', [400, 450, 480, 520, 560, 600, 650, 700], '#0ea5e9');
+  </script>
+
+<!-- Add New Blog Modal & Initialize Quill -->
+<script>
+let quill;
+function openModal(modalId) {
+  const modal = document.getElementById(modalId);
+  modal.classList.remove('hidden');
+
+  if (!quill) {
+    quill = new Quill('#blogEditor', {
+      theme: 'snow',
+      placeholder: 'Write your blog content here...',
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['link', 'image'],
+          ['clean']
+        ]
+      }
+    });
+  }
+}
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add('hidden');
+}
+function previewBlogImage(event) {
+  const preview = document.getElementById('blogImagePreview');
+  const file = event.target.files[0];
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('hidden');
+  } else {
+    preview.src = '';
+    preview.classList.add('hidden');
+  }
+}
+function submitAddBlogForm(e) {
+  e.preventDefault();
+  if (!quill) return alert("Editor not initialized!");
+
+  const title = document.getElementById('addBlogTitle').value.trim();
+  const date = document.getElementById('addBlogDate').value;
+  const category = document.getElementById('addBlogCategory').value;
+  const tags = document.getElementById('addBlogTags').value.split(',').map(t => t.trim()).filter(t => t);
+  const status = document.getElementById('addBlogStatus').value;
+  const content = quill.root.innerHTML;
+  const imageInput = document.getElementById('addBlogImage');
+  const imageSrc = imageInput.files[0] ? URL.createObjectURL(imageInput.files[0]) : '';
+
+  const newId = blogData.length ? Math.max(...blogData.map(b => b.id)) + 1 : 1;
+
+  blogData.push({
+    id: newId,
+    title,
+    date,
+    category,
+    tags,
+    status,
+    content,
+    imageSrc,
+    metaTitle: '',
+    metaDescription: '',
+    views: 0
+  });
+
+  alert('Blog added successfully!');
+  closeModal('addBlogModal'); 
+  renderBlogsTable();
+  document.getElementById('addBlogForm').reset();
+  quill.setContents([]);
+  document.getElementById('blogImagePreview').classList.add('hidden');
+}
+
+</script>
+
+<script>
+const greetingEl = document.getElementById('greeting');
+let greetings = [];
+function setTimeBasedGreetings() {
+  const hour = new Date().getHours();
+
+  if (hour >= 6 && hour < 12) {
+    greetings = ["Good Morning, SEO Executive!", "Have a productive morning!", "Rise and shine!"];
+  } else if (hour >= 12 && hour < 17) {
+    greetings = ["Good Afternoon, SEO Executive!", "Hope your afternoon is great!", "Keep going!"];
+  } else if (hour >= 17 && hour < 21) {
+    greetings = ["Good Evening, SEO Executive!", "Relax and unwind!", "Evening vibes!"];
+  } else {
+    greetings = ["Hello, SEO Executive!", "Good Night, SEO Executive!", "Rest well!"];
+  }
+}
+let greetingIndex = 0;
+function showNextGreeting() {
+  greetingEl.style.opacity = 0;
+  setTimeout(() => {
+    greetingIndex = (greetingIndex + 1) % greetings.length;
+    greetingEl.textContent = greetings[greetingIndex];
+    greetingEl.style.opacity = 1;
+  }, 700);
+}
+setTimeBasedGreetings();
+greetingEl.textContent = greetings[greetingIndex];
+setInterval(showNextGreeting, 4000);
+</script>
+
+</body>
+</html>

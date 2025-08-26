@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Administration</title>
+   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+
+    .modal-overlay {
+      backdrop-filter: blur(6px);
+      background-color: rgba(0, 0, 0, 0.5);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 1rem;
+      width: 90%;
+      max-width: 720px;
+      position: relative;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body style="font-family: 'Syne', sans-serif"
+  class="bg-gradient-to-br from-gray-100 to-gray-200 h-screen flex overflow-hidden">
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="bg-white text-black w-64 fixed md:static h-full top-0 left-0 transform -translate-x-full md:translate-x-0 flex flex-col transition-transform duration-300 z-50">
+    <div class="flex items-center pb-4 px-4 border-b-2 border-[#f89e1b]">
+      <img src="../assets/images/dmt-main-logo.png" alt="Digital Market Tap Logo" class="max-h-14 object-contain" />
+    </div>
+    <nav class="flex-1 p-4 space-y-2 text-base font-medium">
+      <a href="#" onclick="openModal('dashboardModal')"
+        class="block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Dashboard</a>
+
+      <a href="#userSection" onclick="openModal('usersModal')"
+        class="block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Manage
+        Users</a>
+
+      <a href="#leadSection" onclick="openModal('leadsModal')"
+        class="block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Manage
+        Leads</a>
+
+      <a href="#activitySection" onclick="openModal('activityModal')"
+        class="block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Activity
+        Logs</a>
+
+      <a href="#settingsSection" onclick="openModal('settingsModal')"
+        class="block px-1 py-2 rounded-lg transition-all duration-200 hover:bg-gray-100 hover:translate-x-1">Settings</a>
+    </nav>
+    <div class="p-4 border-t border-gray-200">
+      <button onclick="openModal('logoutModal')"
+        class="w-full px-4 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600 transition-all duration-200">
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40 md:hidden" onclick="toggleSidebar()">
+  </div>
+
+  <div class="flex-1 flex flex-col overflow-y-auto">
+    <header
+      class="bg-white border-b-2 border-[#f89e1b] px-4 py-[19px] flex justify-between items-center sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button class="md:hidden text-2xl text-gray-600 hover:text-[#f89e1b] transition"
+          onclick="toggleSidebar()">☰</button>
+        <div class="flex items-center min-h-[1.8rem] relative">
+          <h1 id="greeting" class="text-lg md:text-xl lg:text-2xl font-bold text-gray-800 whitespace-nowrap"></h1>
+          <span class="cursor absolute"></span>
+        </div>
+      </div>
+      <div
+        class="hidden sm:flex items-center bg-gray-100 rounded-full px-3 py-1.5 border border-gray-200 focus-within:border-[#f89e1b] focus-within:ring-1 focus-within:ring-[#f89e1b] transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1110.5 3a7.5 7.5 0 016.15 13.65z" />
+        </svg>
+        <input type="text" id="globalSearchInput" placeholder="Search users or leads..."
+          class="bg-transparent outline-none text-sm text-gray-700 pl-2 w-40 focus:w-56 transition-all duration-300"
+          oninput="handleGlobalSearch()" />
+      </div>
+    </header>
+
+    <section class="p-6 space-y-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+          class="bg-gradient-to-br from-blue-500 via-sky-400 to-cyan-300 text-white rounded-xl shadow-lg p-6 transition-all">
+          <h2 class="text-lg font-semibold mb-1">Total Users</h2>
+          <p id="totalUsers" class="text-3xl font-bold">0</p>
+          <canvas id="chartUsers" height="80"></canvas>
+        </div>
+        <div
+          class="bg-gradient-to-br from-purple-500 via-violet-400 to-pink-300 text-white rounded-xl shadow-lg p-6 transition-all">
+          <h2 class="text-lg font-semibold mb-1">Admins</h2>
+          <p id="totalAdmins" class="text-3xl font-bold">0</p>
+          <canvas id="chartAdmins" height="80"></canvas>
+        </div>
+        <div
+          class="bg-gradient-to-br from-green-500 via-emerald-400 to-lime-300 text-white rounded-xl shadow-lg p-6 transition-all">
+          <h2 class="text-lg font-semibold mb-1">Blog Editors</h2>
+          <p id="totalEditors" class="text-3xl font-bold">0</p>
+          <canvas id="chartEditors" height="80"></canvas>
+        </div>
+      </div>
+     <div class="bg-white rounded-xl p-6 shadow-md">
+  <h2 class="text-xl font-semibold mb-4 border-b pb-2">Lead Status Summary</h2>
+  <table class="w-full text-left table-auto">
+    <thead>
+      <tr>
+        <th class="pb-3 border-b font-medium text-gray-700">Status</th>
+        <th class="pb-3 border-b font-medium text-gray-700 text-right">Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="hover:bg-gray-50 transition-colors">
+        <td class="py-3 flex items-center space-x-2">
+          <span class="w-3 h-3 bg-blue-500 rounded-full inline-block"></span>
+          <span>New</span>
+        </td>
+        <td id="leadNewCount" class="py-3 text-right font-semibold text-blue-600">0</td>
+      </tr>
+      <tr class="hover:bg-gray-50 transition-colors">
+        <td class="py-3 flex items-center space-x-2">
+          <span class="w-3 h-3 bg-yellow-400 rounded-full inline-block"></span>
+          <span>In Progress</span>
+        </td>
+        <td id="leadInProgressCount" class="py-3 text-right font-semibold text-yellow-600">0</td>
+      </tr>
+      <tr class="hover:bg-gray-50 transition-colors">
+        <td class="py-3 flex items-center space-x-2">
+          <span class="w-3 h-3 bg-green-500 rounded-full inline-block"></span>
+          <span>Converted</span>
+        </td>
+        <td id="leadConvertedCount" class="py-3 text-right font-semibold text-green-600">0</td>
+      </tr>
+      <tr class="hover:bg-gray-50 transition-colors">
+        <td class="py-3 flex items-center space-x-2">
+          <span class="w-3 h-3 bg-red-500 rounded-full inline-block"></span>
+          <span>Lost</span>
+        </td>
+        <td id="leadLostCount" class="py-3 text-right font-semibold text-red-600">0</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+    </section>
+  </div>
+
+  <!-- Modals -->
+  <div id="dashboardModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <button onclick="closeModal('dashboardModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-2">Dashboard</h2>
+        <p class="text-gray-700">Welcome to the Admin Dashboard.</p>
+      </div>
+    </div>
+  </div>
+  <div id="usersModal" class="modal hidden">
+    <div class="modal-overlay px-5 md:px-0">
+      <div class="modal-content max-w-4xl w-full overflow-auto max-h-[80vh] flex flex-col gap-4">
+        <button onclick="closeModal('usersModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-4">Manage Users</h2>
+
+        <div class="block md:flex justify-between items-center mb-2">
+          <input type="text" id="userSearchInput" placeholder="Search users by name or email"
+            class="border border-gray-300 rounded px-3 py-1 w-64 mb-2 md:mb-0" oninput="renderUsersTable()" />
+          <button class="bg-[#f89e1b] text-white px-4 py-2 rounded hover:bg-[#d37e00]" onclick="openUserForm()">
+            + Add New User
+          </button>
+        </div>
+
+        <div class="overflow-x-auto flex-1 text-nowrap">
+          <table id="usersTable" class="min-w-full bg-white border border-gray-300 rounded-md">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Name</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Email</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Role</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="mt-2 flex justify-center gap-4" id="usersPagination"></div>
+      </div>
+    </div>
+  </div>
+  <div id="userFormModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-md w-full">
+        <button onclick="closeModal('userFormModal')" class="close-btn">&times;</button>
+        <h2 id="userFormTitle" class="text-xl font-semibold mb-4">Add User</h2>
+        <form id="userForm" onsubmit="submitUserForm(event)">
+          <div class="mb-3">
+            <label for="userName" class="block mb-1 font-medium">Name</label>
+            <input id="userName" type="text" required class="w-full border border-gray-300 rounded px-3 py-2" />
+          </div>
+          <div class="mb-3">
+            <label for="userEmail" class="block mb-1 font-medium">Email</label>
+            <input id="userEmail" type="email" required class="w-full border border-gray-300 rounded px-3 py-2" />
+          </div>
+          <div class="mb-3">
+            <label for="userRole" class="block mb-1 font-medium">Role</label>
+            <select id="userRole" required class="w-full border border-gray-300 rounded px-3 py-2">
+              <option value="" disabled selected>Select role</option>
+              <option value="Admin">Admin</option>
+              <option value="Sales">Sales</option>
+              <option value="SEO">SEO</option>
+              <option value="Content Marketer">Content Marketer</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="userDesignation" class="block mb-1 font-medium">Designation</label>
+            <input id="userDesignation" type="text" placeholder="Optional"
+              class="w-full border border-gray-300 rounded px-3 py-2" />
+          </div>
+          <div class="mb-3">
+            <label for="userPassword" class="block mb-1 font-medium">Password</label>
+            <input id="userPassword" type="password" required minlength="6"
+              class="w-full border border-gray-300 rounded px-3 py-2" />
+          </div>
+          <div class="flex justify-end gap-4">
+            <button type="button" onclick="closeModal('userFormModal')"
+              class="bg-gray-300 hover:bg-gray-400 rounded px-4 py-2">
+              Cancel
+            </button>
+            <button type="submit" class="bg-[#f89e1b] hover:bg-[#d37e00] text-white rounded px-4 py-2">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="leadsModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-5xl w-full overflow-auto max-h-[80vh] flex flex-col gap-4">
+        <button onclick="closeModal('leadsModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-4">Manage Leads</h2>
+
+        <div class="flex justify-between items-center mb-2">
+          <input type="text" id="leadSearchInput" placeholder="Search leads by name or assigned user"
+            class="border border-gray-300 rounded px-3 py-1 w-64" oninput="renderLeadsTable()" />
+          <button class="bg-[#f89e1b] text-white px-4 py-2 rounded hover:bg-[#d37e00]" onclick="openLeadForm()">
+            + Add New Lead
+          </button>
+        </div>
+
+        <div class="overflow-x-auto flex-1">
+          <table id="leadsTable" class="min-w-full bg-white border border-gray-300 rounded-md">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Lead Name</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Status</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Assigned To</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Notes</th>
+                <th class="text-left px-4 py-2 border-b border-gray-300">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="mt-2 flex justify-center gap-4" id="leadsPagination"></div>
+      </div>
+    </div>
+  </div>
+  <div id="leadFormModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-md w-full">
+        <button onclick="closeModal('leadFormModal')" class="close-btn">&times;</button>
+        <h2 id="leadFormTitle" class="text-xl font-semibold mb-4">Add Lead</h2>
+        <form id="leadForm" onsubmit="submitLeadForm(event)">
+          <div class="mb-3">
+            <label for="leadName" class="block mb-1 font-medium">Lead Name</label>
+            <input id="leadName" type="text" required class="w-full border border-gray-300 rounded px-3 py-2" />
+          </div>
+          <div class="mb-3">
+            <label for="leadStatus" class="block mb-1 font-medium">Status</label>
+            <select id="leadStatus" required class="w-full border border-gray-300 rounded px-3 py-2">
+              <option value="New">New</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Converted">Converted</option>
+              <option value="Lost">Lost</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="leadAssignedTo" class="block mb-1 font-medium">Assign to User</label>
+            <select id="leadAssignedTo" required class="w-full border border-gray-300 rounded px-3 py-2">
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="leadNotes" class="block mb-1 font-medium">Notes</label>
+            <textarea id="leadNotes" rows="3" class="w-full border border-gray-300 rounded px-3 py-2"
+              placeholder="Optional notes..."></textarea>
+          </div>
+          <div class="flex justify-end gap-4">
+            <button type="button" onclick="closeModal('leadFormModal')"
+              class="bg-gray-300 hover:bg-gray-400 rounded px-4 py-2">
+              Cancel
+            </button>
+            <button type="submit" class="bg-[#f89e1b] hover:bg-[#d37e00] text-white rounded px-4 py-2">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="activityModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-4xl w-full overflow-auto max-h-[80vh]">
+        <button onclick="closeModal('activityModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-4">Activity Logs</h2>
+        <ul id="activityLogsList"
+          class="space-y-2 max-h-[60vh] overflow-y-auto border border-gray-300 rounded p-4 bg-white"></ul>
+      </div>
+    </div>
+  </div>
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-overlay  px-5 md:px-0">
+      <div class="modal-content max-w-md w-full">
+        <button onclick="closeModal('settingsModal')" class="close-btn">&times;</button>
+        <h2 class="text-xl font-semibold mb-4">Settings</h2>
+        <form id="settingsForm" onsubmit="submitSettingsForm(event)">
+          <div class="mb-3">
+            <label for="settingsEmail" class="block mb-1 font-medium">Email</label>
+            <input id="settingsEmail" type="email" required class="w-full border border-gray-300 rounded px-3 py-2"
+              disabled />
+          </div>
+          <div class="mb-3">
+            <label for="settingsPassword" class="block mb-1 font-medium">Change Password</label>
+            <input id="settingsPassword" type="password" minlength="6"
+              placeholder="Leave blank to keep current password"
+              class="w-full border border-gray-300 rounded px-3 py-2" />
+          </div>
+          <div class="flex justify-end gap-4">
+            <button type="button" onclick="closeModal('settingsModal')"
+              class="bg-gray-300 hover:bg-gray-400 rounded px-4 py-2">
+              Cancel
+            </button>
+            <button type="submit" class="bg-[#f89e1b] hover:bg-[#d37e00] text-white rounded px-4 py-2">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="logoutModal" class="modal hidden">
+    <div class="modal-overlay">
+      <div class="modal-content max-w-sm w-full p-6 text-center rounded-lg shadow-lg bg-white">
+        <button onclick="closeModal('logoutModal')" class="close-btn">&times;</button>
+        <h2 class="text-2xl font-semibold mb-6">Logout</h2>
+        <p class="mb-6">Are you sure you want to logout?</p>
+        <div class="flex justify-center gap-4">
+          <button onclick="closeModal('logoutModal')" class="px-6 py-2 bg-gray-300 hover:bg-gray-400 rounded">
+            Cancel
+          </button>
+          <button onclick="logout()" class="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'usersModal' || id === 'leadsModal') {
+        if (id === 'usersModal') {
+          document.getElementById('userSearchInput').value = '';
+          currentUserPage = 1;
+          renderUsersTable();
+        } else if (id === 'leadsModal') {
+          document.getElementById('leadSearchInput').value = '';
+          currentLeadPage = 1;
+          renderLeadsTable();
+        }
+      }
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+    function logout() {
+      alert('Logged out (simulate)');
+      closeModal('logoutModal');
+    }
+    function updateGreeting() {
+      const greetingEl = document.getElementById('greeting');
+      const now = new Date();
+      let greetingText = 'Hello, Admin!';
+      const hour = now.getHours();
+      if (hour < 12) greetingText = 'Good Morning, Admin!';
+      else if (hour < 17) greetingText = 'Good Afternoon, Admin!';
+      else greetingText = 'Good Evening, Admin!';
+      greetingEl.textContent = greetingText;
+    }
+    updateGreeting();
+    let users = [
+      {
+        id: 1,
+        name: 'John Doe',
+        email: 'john@example.com',
+        role: 'Admin',
+        designation: 'Team Lead',
+        password: '******',
+      },
+      {
+        id: 2,
+        name: 'Jane Smith',
+        email: 'jane@example.com',
+        role: 'Sales',
+        designation: 'Sales Executive',
+        password: '******',
+      },
+      {
+        id: 3,
+        name: 'Bob Johnson',
+        email: 'bob@example.com',
+        role: 'SEO',
+        designation: 'SEO Specialist',
+        password: '******',
+      },
+    ];
+    let userIdCounter = users.length + 1;
+    let leads = [
+      {
+        id: 1,
+        name: 'Lead One',
+        status: 'New',
+        assignedTo: 'John Doe',
+        notes: '',
+      },
+      {
+        id: 2,
+        name: 'Lead Two',
+        status: 'In Progress',
+        assignedTo: 'Jane Smith',
+        notes: 'Follow-up on next week',
+      },
+      {
+        id: 3,
+        name: 'Lead Three',
+        status: 'Converted',
+        assignedTo: 'Bob Johnson',
+        notes: 'Signed contract',
+      },
+    ];
+    let leadIdCounter = leads.length + 1;
+    let activityLogs = [
+      'User John Doe logged in at 10:00 AM',
+      'Lead "Lead One" status updated to New',
+      'User Jane Smith added a note to Lead Two',
+      'User Bob Johnson changed password',
+    ];
+    let usersPerPage = 5;
+    let currentUserPage = 1;
+    function renderUsersTable() {
+      const tbody = document.querySelector('#usersTable tbody');
+      const searchTerm = document.getElementById('userSearchInput').value.trim().toLowerCase();
+      const filteredUsers = users.filter((u) => {
+        return (
+          u.name.toLowerCase().includes(searchTerm) ||
+          u.email.toLowerCase().includes(searchTerm) ||
+          u.role.toLowerCase().includes(searchTerm) ||
+          (u.designation && u.designation.toLowerCase().includes(searchTerm))
+        );
+      });
+      const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+      if (currentUserPage > totalPages) currentUserPage = totalPages || 1;
+      const pagedUsers = filteredUsers.slice(
+        (currentUserPage - 1) * usersPerPage,
+        currentUserPage * usersPerPage
+      );
+      tbody.innerHTML = '';
+      if (pagedUsers.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="4" class="text-center py-4 text-gray-500">No users found.</td></tr>';
+        renderUsersPagination(0);
+        return;
+      }
+      for (const user of pagedUsers) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-2 border-b border-gray-300">${user.name}</td>
+          <td class="px-4 py-2 border-b border-gray-300">${user.email}</td>
+          <td class="px-4 py-2 border-b border-gray-300">${user.role}</td>
+          <td class="px-4 py-2 border-b border-gray-300 space-x-2">
+            <button onclick="openUserForm(${user.id})" class="text-blue-600 hover:underline">Edit</button>
+            <button onclick="deleteUser(${user.id})" class="text-red-600 hover:underline">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+      renderUsersPagination(totalPages);
+    }
+    function renderUsersPagination(totalPages) {
+      const container = document.getElementById('usersPagination');
+      container.innerHTML = '';
+      if (totalPages <= 1) return;
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.className =
+          'px-3 py-1 rounded ' +
+          (i === currentUserPage
+            ? 'bg-[#f89e1b] text-white'
+            : 'bg-gray-200 hover:bg-gray-300');
+        btn.onclick = () => {
+          currentUserPage = i;
+          renderUsersTable();
+        };
+        container.appendChild(btn);
+      }
+    }
+    function openUserForm(userId) {
+      const modal = document.getElementById('userFormModal');
+      const form = document.getElementById('userForm');
+      const title = document.getElementById('userFormTitle');
+      const nameInput = document.getElementById('userName');
+      const emailInput = document.getElementById('userEmail');
+      const roleInput = document.getElementById('userRole');
+      const designationInput = document.getElementById('userDesignation');
+      const passwordInput = document.getElementById('userPassword');
+      form.dataset.editingUserId = userId || '';
+      if (userId) {
+        title.textContent = 'Edit User';
+        const user = users.find((u) => u.id === userId);
+        nameInput.value = user.name;
+        emailInput.value = user.email;
+        roleInput.value = user.role;
+        designationInput.value = user.designation || '';
+        passwordInput.required = false;
+        passwordInput.value = '';
+      } else {
+        title.textContent = 'Add User';
+        nameInput.value = '';
+        emailInput.value = '';
+        roleInput.value = '';
+        designationInput.value = '';
+        passwordInput.required = true;
+        passwordInput.value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+    function submitUserForm(e) {
+      e.preventDefault();
+      const form = e.target;
+      const editingUserId = form.dataset.editingUserId;
+      const name = document.getElementById('userName').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+      const role = document.getElementById('userRole').value;
+      const designation = document.getElementById('userDesignation').value.trim();
+      const password = document.getElementById('userPassword').value;
+      if (!name || !email || !role) {
+        alert('Please fill all required fields');
+        return;
+      }
+      if (editingUserId) {
+        const user = users.find((u) => u.id == editingUserId);
+        if (user) {
+          user.name = name;
+          user.email = email;
+          user.role = role;
+          user.designation = designation;
+          if (password) user.password = password;
+          activityLogs.unshift(`User ${user.name} updated at ${new Date().toLocaleString()}`);
+        }
+      } else {
+        users.push({
+          id: userIdCounter++,
+          name,
+          email,
+          role,
+          designation,
+          password,
+        });
+        activityLogs.unshift(`New user ${name} added at ${new Date().toLocaleString()}`);
+      }
+      closeModal('userFormModal');
+      renderUsersTable();
+      updateDashboardMetrics();
+    }
+    function deleteUser(userId) {
+      if (!confirm('Are you sure you want to delete this user?')) return;
+      users = users.filter((u) => u.id !== userId);
+      activityLogs.unshift(`User ID ${userId} deleted at ${new Date().toLocaleString()}`);
+      renderUsersTable();
+      updateDashboardMetrics();
+    }
+
+    let leadsPerPage = 5;
+    let currentLeadPage = 1;
+    function renderLeadsTable() {
+      const tbody = document.querySelector('#leadsTable tbody');
+      const searchTerm = document.getElementById('leadSearchInput').value.trim().toLowerCase();
+      const filteredLeads = leads.filter((lead) => {
+        return (
+          lead.name.toLowerCase().includes(searchTerm) ||
+          lead.assignedTo.toLowerCase().includes(searchTerm) ||
+          lead.status.toLowerCase().includes(searchTerm)
+        );
+      });
+      const totalPages = Math.ceil(filteredLeads.length / leadsPerPage);
+      if (currentLeadPage > totalPages) currentLeadPage = totalPages || 1;
+      const pagedLeads = filteredLeads.slice(
+        (currentLeadPage - 1) * leadsPerPage,
+        currentLeadPage * leadsPerPage
+      );
+      tbody.innerHTML = '';
+      if (pagedLeads.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="5" class="text-center py-4 text-gray-500">No leads found.</td></tr>';
+        renderLeadsPagination(0);
+        return;
+      }
+      for (const lead of pagedLeads) {
+        const statusColors = {
+          New: 'bg-blue-200 text-blue-800',
+          'In Progress': 'bg-yellow-200 text-yellow-800',
+          Converted: 'bg-green-200 text-green-800',
+          Lost: 'bg-red-200 text-red-800',
+        };
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-2 border-b border-gray-300">${lead.name}</td>
+          <td class="px-4 py-2 border-b border-gray-300">
+            <span class="status-badge ${statusColors[lead.status]}">${lead.status}</span>
+          </td>
+          <td class="px-4 py-2 border-b border-gray-300">${lead.assignedTo}</td>
+          <td class="px-4 py-2 border-b border-gray-300">${lead.notes || ''}</td>
+          <td class="px-4 py-2 border-b border-gray-300 space-x-2">
+            <button onclick="openLeadForm(${lead.id})" class="text-blue-600 hover:underline">Edit</button>
+            <button onclick="deleteLead(${lead.id})" class="text-red-600 hover:underline">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+      renderLeadsPagination(totalPages);
+    }
+    function renderLeadsPagination(totalPages) {
+      const container = document.getElementById('leadsPagination');
+      container.innerHTML = '';
+      if (totalPages <= 1) return;
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.className =
+          'px-3 py-1 rounded ' +
+          (i === currentLeadPage
+            ? 'bg-[#f89e1b] text-white'
+            : 'bg-gray-200 hover:bg-gray-300');
+        btn.onclick = () => {
+          currentLeadPage = i;
+          renderLeadsTable();
+        };
+        container.appendChild(btn);
+      }
+    }
+    function openLeadForm(leadId) {
+      const modal = document.getElementById('leadFormModal');
+      const form = document.getElementById('leadForm');
+      const title = document.getElementById('leadFormTitle');
+      const leadNameInput = document.getElementById('leadName');
+      const leadStatusSelect = document.getElementById('leadStatus');
+      const leadAssignedToSelect = document.getElementById('leadAssignedTo');
+      const leadNotesInput = document.getElementById('leadNotes');
+      form.dataset.editingLeadId = leadId || '';
+      leadAssignedToSelect.innerHTML = users
+        .map((user) => `<option value="${user.name}">${user.name}</option>`)
+        .join('');
+      if (leadId) {
+        title.textContent = 'Edit Lead';
+        const lead = leads.find((l) => l.id === leadId);
+        if (!lead) return;
+        leadNameInput.value = lead.name;
+        leadStatusSelect.value = lead.status;
+        leadAssignedToSelect.value = lead.assignedTo;
+        leadNotesInput.value = lead.notes || '';
+      } else {
+        title.textContent = 'Add Lead';
+        leadNameInput.value = '';
+        leadStatusSelect.value = 'New';
+        leadAssignedToSelect.value = users.length > 0 ? users[0].name : '';
+        leadNotesInput.value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+    function submitLeadForm(e) {
+      e.preventDefault();
+      const form = e.target;
+      const editingLeadId = form.dataset.editingLeadId;
+      const name = document.getElementById('leadName').value.trim();
+      const status = document.getElementById('leadStatus').value;
+      const assignedTo = document.getElementById('leadAssignedTo').value;
+      const notes = document.getElementById('leadNotes').value.trim();
+      if (!name || !status || !assignedTo) {
+        alert('Please fill all required fields');
+        return;
+      }
+      if (editingLeadId) {
+        const lead = leads.find((l) => l.id == editingLeadId);
+        if (lead) {
+          lead.name = name;
+          lead.status = status;
+          lead.assignedTo = assignedTo;
+          lead.notes = notes;
+          activityLogs.unshift(
+            `Lead "${lead.name}" updated at ${new Date().toLocaleString()}`
+          );
+        }
+      } else {
+        leads.push({
+          id: leadIdCounter++,
+          name,
+          status,
+          assignedTo,
+          notes,
+        });
+        activityLogs.unshift(`New lead "${name}" added at ${new Date().toLocaleString()}`);
+      }
+      closeModal('leadFormModal');
+      renderLeadsTable();
+      updateDashboardMetrics();
+    }
+    function deleteLead(leadId) {
+      if (!confirm('Are you sure you want to delete this lead?')) return;
+      leads = leads.filter((l) => l.id !== leadId);
+      activityLogs.unshift(`Lead ID ${leadId} deleted at ${new Date().toLocaleString()}`);
+      renderLeadsTable();
+      updateDashboardMetrics();
+    }
+    function renderActivityLogs() {
+      const container = document.getElementById('activityLogsList');
+      container.innerHTML = '';
+      if (activityLogs.length === 0) {
+        container.innerHTML = '<li class="text-gray-500">No activity yet.</li>';
+        return;
+      }
+      activityLogs.slice(0, 50).forEach((log) => {
+        const li = document.createElement('li');
+        li.textContent = log;
+        li.className = 'text-gray-700 border-b border-gray-200 pb-1';
+        container.appendChild(li);
+      });
+    }
+    function openSettingsModal() {
+      const settingsEmail = document.getElementById('settingsEmail');
+      settingsEmail.value = 'admin@digitalmarkettap.com';
+    }
+    function submitSettingsForm(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('settingsPassword').value;
+      if (newPassword && newPassword.length < 6) {
+        alert('Password must be at least 6 characters');
+        return;
+      }
+      if (newPassword) {
+        activityLogs.unshift(`Password changed at ${new Date().toLocaleString()}`);
+        alert('Password changed successfully');
+      } else {
+        alert('No changes made');
+      }
+      closeModal('settingsModal');
+      renderActivityLogs();
+    }
+    function handleGlobalSearch() {
+      const term = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      if (!term) return;
+      openModal('usersModal');
+      document.getElementById('userSearchInput').value = term;
+      currentUserPage = 1;
+      renderUsersTable();
+      openModal('leadsModal');
+      document.getElementById('leadSearchInput').value = term;
+      currentLeadPage = 1;
+      renderLeadsTable();
+    }
+    function updateDashboardMetrics() {
+      const totalUsers = users.length;
+      const totalAdmins = users.filter((u) => u.role === 'Admin').length;
+      const totalEditors = users.filter((u) => u.role === 'Content Marketer').length;
+      document.getElementById('totalUsers').textContent = totalUsers;
+      document.getElementById('totalAdmins').textContent = totalAdmins;
+      document.getElementById('totalEditors').textContent = totalEditors;
+      const leadNewCount = leads.filter((l) => l.status === 'New').length;
+      const leadInProgressCount = leads.filter((l) => l.status === 'In Progress').length;
+      const leadConvertedCount = leads.filter((l) => l.status === 'Converted').length;
+      const leadLostCount = leads.filter((l) => l.status === 'Lost').length;
+      document.getElementById('leadNewCount').textContent = leadNewCount;
+      document.getElementById('leadInProgressCount').textContent = leadInProgressCount;
+      document.getElementById('leadConvertedCount').textContent = leadConvertedCount;
+      document.getElementById('leadLostCount').textContent = leadLostCount;
+    }
+    renderUsersTable();
+    renderLeadsTable();
+    renderActivityLogs();
+    updateDashboardMetrics();
+
+    function createMiniChart(id, data) {
+      const ctx = document.getElementById(id).getContext('2d');
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+          datasets: [
+            {
+              data,
+              borderColor: '#fff',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { display: true },
+            y: { display: true },
+          },
+        },
+      });
+    }
+    createMiniChart('chartUsers', [5, 8, 10, 12, 15, 20, 22]);
+    createMiniChart('chartAdmins', [1, 2, 3, 4, 5, 5, 6]);
+    createMiniChart('chartEditors', [2, 3, 4, 6, 7, 7, 8]);
+  </script>
+
+
+</body>
+
+</html>
