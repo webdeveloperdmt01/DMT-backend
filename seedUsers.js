@@ -1,42 +1,56 @@
 require("dotenv").config();
 const mongoose = require("mongoose");
-const User = require("./src/models/users");
+const bcrypt = require("bcryptjs");
+const User = require("./src/models/User");
 
-const MONGO_URI = process.env.MONGO_URI;
+const users = [
+  {
+    name: "Super Admin",
+    email: "superadmin@dmt.com",
+    password: process.env.SUPERADMIN_PASS,
+    role: "superadmin",
+  },
+  {
+    name: "Admin",
+    email: "admin@dmt.com",
+    password: process.env.ADMIN_PASS,
+    role: "admin",
+  },
+  {
+    name: "SEO Executive",
+    email: "seo@dmt.com",
+    password: process.env.SEO_PASS,
+    role: "seo",
+  },
+  {
+    name: "Sales Executive",
+    email: "sales@dmt.com",
+    password: process.env.SALES_PASS,
+    role: "sales",
+  },
+];
 
-const seed = async () => {
-  await mongoose.connect(MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+(async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("MongoDB connected...");
 
-  const users = [
-    {
-      email: "admindmt2025@gmail.com",
-      password: "Developer@dmt%2025",
-      role: "admin",
-    },
-    {
-      email: "superadmindmt2025@gmail.com",
-      password: "Developer@dmt%2025",
-      role: "superadmin",
-    },
-  ];
+    await User.deleteMany();
 
-  for (const userData of users) {
-    const existing = await User.findOne({ email: userData.email });
-    if (!existing) {
-      const newUser = new User(userData);
-      await newUser.save();
-      console.log(`${userData.role} created: ${userData.email}`);
-    } else {
-      console.log(`${userData.role} already exists: ${userData.email}`);
+    for (let u of users) {
+      const hashedPassword = await bcrypt.hash(u.password, 10);
+      await User.create({
+        name: u.name,
+        email: u.email,
+        password: hashedPassword,
+        role: u.role,
+      });
     }
+
+    console.log("Users seeded successfully!");
+    process.exit();
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
   }
-
-  mongoose.disconnect();
-};
-
-seed().catch((err) => {
-  console.error("Seeding error:", err);
-});
+})();

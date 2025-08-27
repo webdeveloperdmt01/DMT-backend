@@ -278,21 +278,20 @@
     </div>
   </div>
   <div id="leadsModal" class="modal hidden">
-    <div class="modal-overlay">
+    <div class="modal-overlay px-4">
       <div class="modal-content max-w-5xl w-full overflow-auto max-h-[80vh] flex flex-col gap-4">
         <button onclick="closeModal('leadsModal')" class="close-btn">&times;</button>
         <h2 class="text-xl font-semibold mb-4">Manage Leads</h2>
 
-        <div class="flex justify-between items-center mb-2">
+        <div class="block md:flex justify-between items-center mb-2">
           <input type="text" id="leadSearchInput" placeholder="Search leads by name or assigned user"
             class="border border-gray-300 rounded px-3 py-1 w-64" oninput="renderLeadsTable()" />
-          <button class="bg-[#f89e1b] text-white px-4 py-2 rounded hover:bg-[#d37e00]" onclick="openLeadForm()">
+          <button class="bg-[#f89e1b] text-white mt-3 md:mt-0 px-4 py-2 rounded hover:bg-[#d37e00]" onclick="openLeadForm()">
             + Add New Lead
           </button>
         </div>
-
         <div class="overflow-x-auto flex-1">
-          <table id="leadsTable" class="min-w-full bg-white border border-gray-300 rounded-md">
+          <table id="leadsTable" class="min-w-full bg-white border border-gray-300 rounded-md text-nowrap">
             <thead class="bg-gray-100">
               <tr>
                 <th class="text-left px-4 py-2 border-b border-gray-300">Lead Name</th>
@@ -352,7 +351,7 @@
     </div>
   </div>
   <div id="activityModal" class="modal hidden">
-    <div class="modal-overlay">
+    <div class="modal-overlay px-4">
       <div class="modal-content max-w-4xl w-full overflow-auto max-h-[80vh]">
         <button onclick="closeModal('activityModal')" class="close-btn">&times;</button>
         <h2 class="text-xl font-semibold mb-4">Activity Logs</h2>
