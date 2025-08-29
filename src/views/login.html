@@ -102,104 +102,89 @@
 
 
   <!-- JavaScript -->
- <script>
-    const adminToggle = document.getElementById("adminToggle");
-    const superAdminToggle = document.getElementById("superAdminToggle");
-    const adminForm = document.getElementById("adminForm");
-    const superAdminForm = document.getElementById("superAdminForm");
+<script>
+const adminToggle = document.getElementById("adminToggle");
+const superAdminToggle = document.getElementById("superAdminToggle");
+const adminForm = document.getElementById("adminForm");
+const superAdminForm = document.getElementById("superAdminForm");
 
-    adminToggle.addEventListener("click", () => {
-      adminForm.classList.remove("hidden");
-      superAdminForm.classList.add("hidden");
-      adminToggle.classList.add("bg-[#f89e1b]", "text-white");
-      superAdminToggle.classList.remove("bg-[#f89e1b]", "text-white");
-      superAdminToggle.classList.add("text-gray-800");
+adminToggle.addEventListener("click", () => {
+  adminForm.classList.remove("hidden");
+  superAdminForm.classList.add("hidden");
+  adminToggle.classList.add("bg-[#f89e1b]", "text-white");
+  superAdminToggle.classList.remove("bg-[#f89e1b]", "text-white");
+  superAdminToggle.classList.add("text-gray-800");
+});
+
+superAdminToggle.addEventListener("click", () => {
+  superAdminForm.classList.remove("hidden");
+  adminForm.classList.add("hidden");
+  superAdminToggle.classList.add("bg-[#f89e1b]", "text-white");
+  adminToggle.classList.remove("bg-[#f89e1b]", "text-white");
+  adminToggle.classList.add("text-gray-800");
+});
+
+function togglePassword(id) {
+  const input = document.getElementById(id);
+  const btn = input.nextElementSibling;
+  input.type = input.type === "password" ? "text" : "password";
+  btn.textContent = input.type === "password" ? "Show" : "Hide";
+}
+
+async function handleLogin(email, password, allowedRoles) {
+  if (!email || !password) {
+    alert("Email and password are required.");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5050/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
     });
 
-    superAdminToggle.addEventListener("click", () => {
-      superAdminForm.classList.remove("hidden");
-      adminForm.classList.add("hidden");
-      superAdminToggle.classList.add("bg-[#f89e1b]", "text-white");
-      adminToggle.classList.remove("bg-[#f89e1b]", "text-white");
-      adminToggle.classList.add("text-gray-800");
-    });
+    const data = await res.json();
 
-    function togglePassword(id) {
-      const input = document.getElementById(id);
-      const btn = input.nextElementSibling;
-      if (input.type === "password") {
-        input.type = "text";
-        btn.textContent = "Hide";
-      } else {
-        input.type = "password";
-        btn.textContent = "Show";
-      }
+    if (!res.ok) {
+      alert(data.message || "Login failed");
+      return;
     }
 
-    async function handleLogin(email, password, allowedRoles) {
-      try {
-        const res = await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        });
-
-        const data = await res.json();
-
-        if (res.ok && data.token) {
-          if (!allowedRoles.includes(data.role)) {
-            alert("You are not authorized to login from this panel.");
-            return;
-          }
-
-          localStorage.setItem("authToken", data.token);
-          localStorage.setItem("userRole", data.role);
-          alert(data.message || "Login successful");
-
-          if (data.role === "superadmin") {
-            window.location.href = "/views/dashboard.html";
-          } else if (data.role === "admin") {
-            window.location.href = "/views/admin-dashboard.html";
-          } else if (data.role === "seo") {
-            window.location.href = "/views/seo-dashboard.html";
-          } else if (data.role === "sales") {
-            window.location.href = "/views/sales-dashboard.html";
-          } else {
-            window.location.href = "/views/dashboard.html";
-          }
-        } else {
-          alert(data.message || "Login failed");
-        }
-      } catch (err) {
-        alert("An error occurred. Please try again.");
-        console.error(err);
-      }
+    if (!allowedRoles.includes(data.role)) {
+      alert("You are not authorized to login from this panel.");
+      return;
     }
 
-    document.getElementById("adminForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("adminEmail").value.trim();
-      const password = document.getElementById("adminPassword").value.trim();
-      if (!email || !password) {
-        alert("Please enter both email and password.");
-        return;
-      }
-      handleLogin(email, password, ["admin", "seo", "sales"]);
-    });
+    localStorage.setItem("authToken", data.token);
+    localStorage.setItem("userRole", data.role);
+    alert(data.message || "Login successful");
 
-    document.getElementById("superAdminForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("superEmail").value.trim();
-      const password = document.getElementById("superPassword").value.trim();
-      if (!email || !password) {
-        alert("Please enter both super admin email and password.");
-        return;
-      }
-      handleLogin(email, password, ["superadmin"]);
-    });
+    if (data.role === "superadmin") window.location.href = "/views/dashboard.html";
+    else if (data.role === "admin") window.location.href = "/views/admin-dashboard.html";
+    else if (data.role === "seo") window.location.href = "/views/seo-dashboard.html";
+    else if (data.role === "sales") window.location.href = "/views/sales-dashboard.html";
+    else window.location.href = "/views/dashboard.html";
+  } catch (err) {
+    alert("An error occurred. Please try again.");
+    console.error(err);
+  }
+}
+
+adminForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value.trim();
+  handleLogin(email, password, ["admin", "seo", "sales"]);
+});
+
+superAdminForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("superEmail").value.trim();
+  const password = document.getElementById("superPassword").value.trim();
+  handleLogin(email, password, ["superadmin"]);
+});
 </script>
 
-
 </body>
-
 </html>

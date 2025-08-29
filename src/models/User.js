@@ -5,7 +5,9 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, enum: ["superadmin", "admin", "seo", "sales"], required: true }
+  role: { type: String, enum: ["superadmin", "admin", "seo", "sales"], required: true },
+  resetCode: { type: String },
+  resetCodeExpiry: { type: Date }
 });
 
 userSchema.pre("save", async function (next) {
@@ -18,4 +20,6 @@ userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.models.User || mongoose.model("User", userSchema);
+
+module.exports = User;

@@ -6,7 +6,7 @@ const User = require("./src/models/User");
 const users = [
   {
     name: "Super Admin",
-    email: "superadmin@dmt.com",
+    email: "buisnessanand4957@gmail.com",
     password: process.env.SUPERADMIN_PASS,
     role: "superadmin",
   },

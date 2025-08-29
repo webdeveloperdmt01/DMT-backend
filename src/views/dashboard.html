@@ -195,39 +195,43 @@
       </div>
 
       <div id="leadsSection" class="bg-white rounded-xl shadow p-5">
-        <div class="block md:flex justify-between items-center mb-4">
-          <h2 class="text-2xl font-bold text-gray-800">Leads</h2>
-          <div class="sm:block md:flex gap-2">
-            <select id="leadFilterStatus" class="border px-3 py-1 rounded-lg mt-2 md:mt-0"
-              onchange="renderLeadsTable()">
-              <option value="all">All Status</option>
-              <option value="New">New</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Follow-up">Follow-up</option>
-              <option value="Converted">Converted</option>
-              <option value="Lost">Lost</option>
-            </select>
-            <input id="leadSearch" type="text" placeholder="Search leads..."
-              class="border px-3 py-1 rounded-lg mt-2 md:mt-0" oninput="renderLeadsTable()" />
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table id="leadsTable" class="min-w-full border-separate border-spacing-y-2">
-            <thead>
-              <tr class="bg-gray-100 text-nowrap">
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Name</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Email / Phone</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Assigned To</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Status</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Files</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 flex justify-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="text-sm text-gray-700 text-nowrap" id="leadsTbody">
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <div class="block md:flex justify-between items-center mb-4">
+    <h2 class="text-2xl font-bold text-gray-800">Leads</h2>
+    <div class="sm:block md:flex gap-2">
+      <select id="leadFilterStatus" class="border px-3 py-1 rounded-lg mt-2 md:mt-0"
+        onchange="renderLeadsTable()">
+        <option value="all">All Status</option>
+        <option value="New">New</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Follow-up">Follow-up</option>
+        <option value="Converted">Converted</option>
+        <option value="Lost">Lost</option>
+      </select>
+      <input id="leadSearch" type="text" placeholder="Search leads..."
+        class="border px-3 py-1 rounded-lg mt-2 md:mt-0" oninput="renderLeadsTable()" />
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table id="leadsTable" class="min-w-full border-separate border-spacing-y-2">
+      <thead>
+        <tr class="bg-gray-100 text-nowrap">
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Name</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Email</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Phone</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Company</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Website</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Status</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Created</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Updated</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Files</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 flex justify-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="text-sm text-gray-700 text-nowrap" id="leadsTbody"></tbody>
+    </table>
+  </div>
+</div>
 
     </section>
   </div>
@@ -422,325 +426,404 @@
   </div>
 
   <!-- JS -->
-  <script>
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      sidebar.classList.toggle('-translate-x-full');
-      overlay.classList.toggle('hidden');
+<script>
+  // ---------- CONSTANTS ----------
+  const STORAGE_KEY = 'dmt_superadmin_v1';
+  const LEAD_STATUSES = ['New', 'In Progress', 'Follow-up', 'Converted', 'Lost'];
+  const ROLE_BADGES = {
+    superadmin: 'bg-purple-100 text-purple-700',
+    admin: 'bg-blue-100 text-blue-700',
+    sales: 'bg-green-100 text-green-700',
+    seo: 'bg-yellow-100 text-yellow-700',
+    content: 'bg-gray-100 text-gray-700'
+  };
+
+  let store = { users: [], leads: [], logs: [] };
+  let statusDonut;
+
+  // ---------- UTILS ----------
+  function idGen() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+  function persistLogs() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ logs: store.logs })); }
+
+  function roleLabel(r) {
+    switch(r) {
+      case 'superadmin': return 'Super Admin';
+      case 'admin': return 'Admin';
+      case 'sales': return 'Sales';
+      case 'seo': return 'SEO';
+      case 'content': return 'Content Marketer';
+      default: return r;
     }
+  }
 
-    function scrollToSection(sel) {
-      document.querySelector(sel).scrollIntoView({ behavior: 'smooth' });
+  function statusClass(status) {
+    switch(status) {
+      case 'New': return 'bg-blue-100 text-blue-700';
+      case 'In Progress': return 'bg-yellow-100 text-yellow-700';
+      case 'Follow-up': return 'bg-indigo-100 text-indigo-700';
+      case 'Converted': return 'bg-green-100 text-green-700';
+      case 'Lost': return 'bg-red-100 text-red-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
+  }
 
-    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+  // ---------- MODALS & SIDEBAR ----------
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('sidebarOverlay').classList.toggle('hidden');
+  }
 
-    document.addEventListener('click', e => {
-      if (e.target.classList && e.target.classList.contains('modal-overlay')) {
-        e.target.parentElement.classList.add('hidden');
-      }
-    });
+  function scrollToSection(sel) {
+    document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+  }
 
-    const STORAGE_KEY = 'dmt_superadmin_v1';
-    let store = { users: [], leads: [], logs: [] };
+  function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
 
-    function seedData() {
-      store = {
-        users: [
-          { id: idGen(), name: 'Super Admin', email: 'superadmin@example.com', role: 'superadmin', designation: 'Head' },
-          { id: idGen(), name: 'Admin One', email: 'admin1@example.com', role: 'admin', designation: 'Operations' },
-          { id: idGen(), name: 'Sale ', email: 'sales1@example.com', role: 'sales', designation: 'Sales Executive' },
-          { id: idGen(), name: 'SEO ', email: 'seo@example.com', role: 'seo', designation: 'SEO Specialist' },
-        ],
-        leads: [
-          { id: idGen(), name: 'Acme Corp', email: 'contact@acme.com', phone: '1234567890', assignedTo: null, status: 'New', files: [] },
-          { id: idGen(), name: 'Beta LLC', email: 'hello@beta.com', phone: '1234567890', assignedTo: null, status: 'In Progress', files: [] },
-        ],
-        logs: []
-      };
-      persist();
-    }
+  document.addEventListener('click', e => {
+    if(e.target.classList?.contains('modal-overlay')) e.target.parentElement.classList.add('hidden');
+  });
 
-    function idGen() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+  // ---------- LOGS ----------
+  function logAction(user='system', module='general', action='') {
+    store.logs.unshift({ time: new Date().toISOString(), user, module, action });
+    if(store.logs.length > 1000) store.logs.pop();
+    persistLogs();
+    renderLogsTable();
+  }
 
-    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
-    function loadStore() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try { store = JSON.parse(raw); } catch (e) { seedData(); }
-      } else seedData();
-    }
-
-    function logAction(user, module, action) {
-      const entry = { time: new Date().toISOString(), user: user || 'system', module, action };
-      store.logs.unshift(entry);
-      if (store.logs.length > 1000) store.logs.pop();
-      persist();
-      renderLogsTable();
-    }
-
-    function renderUsersTable() {
-      const tbody = document.getElementById('usersTbody');
-      tbody.innerHTML = '';
-      const q = document.getElementById('userSearch').value.toLowerCase();
-      const currentRole = document.getElementById('userSection').getAttribute('data-current-role');
-      store.users.forEach(u => {
-        if (q && !(u.name.toLowerCase() + u.email.toLowerCase()).includes(q)) return;
-        const tr = document.createElement('tr'); tr.className = 'bg-white shadow my-2 rounded-lg table-row';
-        tr.innerHTML = `
-        <td class="px-4 md:px-6 py-2 md:py-4 font-medium">${u.name}<div class="text-xs text-gray-500">${u.email}</div></td>
-        <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-semibold ${u.role === 'admin' ? 'bg-blue-100 text-blue-700' : u.role === 'sales' ? 'bg-green-100 text-green-700' : u.role === 'seo' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-700'}">${roleLabel(u.role)}</span></td>
-        <td class="px-6 py-4">${u.designation || '-'}</td>
-        <td class="px-6 py-4 flex gap-2 justify-center">` +
-          (currentRole === 'superadmin' ? `
-          <button onclick="openEditUser('${u.id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded">Edit</button>
-          <button onclick="confirmDeleteUser('${u.id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">Delete</button>
-        ` : `<button disabled class="bg-gray-300 text-gray-600 px-3 py-1 rounded">View</button>`) + `
-        </td>`;
-        tbody.appendChild(tr);
-      });
+  // ---------- API FETCH ----------
+  async function fetchUsers() {
+    try {
+      const res = await fetch("http://localhost:5050/api/users");
+      const data = await res.json();
+      store.users = data.map(u => ({ id: u._id, name: u.name, email: u.email, role: u.role, designation: u.designation || "" }));
+      renderUsersTable();
       updateCounts();
+      logAction("system", "users", "Fetched users from backend");
+    } catch (err) {
+      console.error(err);
+      alert("Unable to load users from backend");
     }
+  }
 
-    function roleLabel(r) {
-      if (r === 'superadmin') return 'Super Admin';
-      if (r === 'admin') return 'Admin';
-      if (r === 'sales') return 'Sales';
-      if (r === 'seo') return 'SEO';
-      if (r === 'content') return 'Content Marketer';
-      return r;
+  async function fetchLeads() {
+    try {
+      const res = await fetch("http://localhost:5050/api/leads");
+      const data = await res.json();
+      store.leads = data.map(ld => ({
+        id: idGen(),
+        name: ld.name, email: ld.email, phone: ld.phone, company: ld.company || "-", 
+        website: ld.website || "-", message: ld.message || "-", assignedTo: null, status: "New", files: []
+      }));
+      renderLeadsTable();
+      updateCounts();
+      logAction("system", "leads", "Fetched leads from backend");
+    } catch (err) {
+      console.error(err);
+      alert("Unable to load leads from backend");
     }
+  }
 
-    document.getElementById('addUserForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const u = { id: idGen(), name: document.getElementById('add_name').value.trim(), email: document.getElementById('add_email').value.trim(), role: document.getElementById('add_role').value, designation: document.getElementById('add_designation').value };
-      store.users.push(u); persist(); renderUsersTable(); closeModal('addUserModal');
-      logAction('superadmin@example.com', 'users', `Created user ${u.email} (${u.role})`);
-      e.target.reset();
-    });
+  // ---------- TABLE RENDERING ----------
+  function renderUsersTable() {
+    const tbody = document.getElementById('usersTbody');
+    const query = document.getElementById('userSearch').value.toLowerCase();
+    const currentRole = document.getElementById('userSection').dataset.currentRole;
+    tbody.innerHTML = '';
 
-    function openEditUser(id) {
-      const u = store.users.find(x => x.id === id); if (!u) return alert('User not found');
-      document.getElementById('edit_id').value = u.id;
-      document.getElementById('edit_name').value = u.name;
-      document.getElementById('edit_email').value = u.email;
-      document.getElementById('edit_role').value = u.role;
-      document.getElementById('edit_designation').value = u.designation || '';
-      openModal('editUserModal');
-    }
-
-    document.getElementById('editUserForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('edit_id').value;
-      const idx = store.users.findIndex(x => x.id === id);
-      if (idx === -1) return alert('User not found');
-      store.users[idx].name = document.getElementById('edit_name').value.trim();
-      store.users[idx].email = document.getElementById('edit_email').value.trim();
-      store.users[idx].role = document.getElementById('edit_role').value;
-      store.users[idx].designation = document.getElementById('edit_designation').value;
-      persist(); renderUsersTable(); closeModal('editUserModal');
-      logAction('superadmin@example.com', 'users', `Edited user ${store.users[idx].email}`);
-    });
-
-    function confirmDeleteUser(id) {
-      const u = store.users.find(x => x.id === id);
-      if (!u) return;
-      if (confirm(`Delete user ${u.email}? This cannot be undone.`)) deleteUserById(id);
-    }
-
-    function deleteUserById(id) {
-      const idx = store.users.findIndex(x => x.id === id); if (idx === -1) return;
-      const removed = store.users.splice(idx, 1)[0];
-      store.leads.forEach(l => { if (l.assignedTo === removed.id) l.assignedTo = null; });
-      persist(); renderUsersTable(); renderLeadsTable(); closeModal('editUserModal');
-      logAction('superadmin@example.com', 'users', `Deleted user ${removed.email}`);
-    }
-
-    document.getElementById('addLeadForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const filesInput = document.getElementById('lead_files');
-      const files = [];
-      for (const f of filesInput.files) {
-        files.push({ name: f.name, size: f.size, type: f.type });
-      }
-      const lead = { id: idGen(), name: document.getElementById('lead_name').value.trim(), email: document.getElementById('lead_email').value.trim(), phone: document.getElementById('lead_phone').value.trim(), status: document.getElementById('lead_status').value, assignedTo: null, files };
-      store.leads.push(lead); persist(); renderLeadsTable(); closeModal('addLeadModal');
-      logAction('superadmin@example.com', 'leads', `Added lead ${lead.name}`);
-      e.target.reset();
-    });
-
-    function renderLeadsTable() {
-      const tbody = document.getElementById('leadsTbody'); tbody.innerHTML = '';
-      const statusFilter = document.getElementById('leadFilterStatus').value;
-      const q = document.getElementById('leadSearch').value.toLowerCase();
-      store.leads.forEach(l => {
-        if (statusFilter !== 'all' && l.status !== statusFilter) return;
-        if (q && !(l.name.toLowerCase() + (l.email || '') + (l.phone || '')).includes(q)) return;
-        const assigned = store.users.find(u => u.id === l.assignedTo);
-        const tr = document.createElement('tr'); tr.className = 'bg-white shadow my-2 rounded-lg table-row';
-        tr.innerHTML = `
-        <td class="px-4 md:px-6 py-2 md:py-4  font-medium">${l.name}</td>
-        <td class="px-6 py-4 text-sm text-gray-600">${l.email || '-'}<div class="text-xs text-gray-400">${l.phone || '-'}</div></td>
-        <td class="px-6 py-4">${assigned ? assigned.name : '-'}${assigned ? `<div class='text-xs text-gray-400'>${assigned.email}</div>` : ''}</td>
-        <td class="px-6 py-4"><span class='px-2 py-1 rounded text-xs ${statusClass(l.status)}'>${l.status}</span></td>
-        <td class="px-6 py-4">${l.files.length ? l.files.map(f => f.name).join(', ') : '-'}</td>
+    store.users.forEach(u => {
+      if(query && !(u.name + u.email).toLowerCase().includes(query)) return;
+      const tr = document.createElement('tr');
+      tr.className = 'bg-white shadow my-2 rounded-lg table-row';
+      tr.innerHTML = `
+        <td class="px-4 py-2 font-medium">${u.name}<div class="text-xs text-gray-500">${u.email}</div></td>
+        <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-semibold ${ROLE_BADGES[u.role] || ROLE_BADGES.content}">${roleLabel(u.role)}</span></td>
+        <td class="px-6 py-4">${u.designation || '-'}</td>
         <td class="px-6 py-4 flex gap-2 justify-center">
+          ${currentRole==='superadmin'?`<button onclick="openEditUser('${u.id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded">Edit</button>
+          <button onclick="confirmDeleteUser('${u.id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">Delete</button>`:
+          `<button disabled class="bg-gray-300 text-gray-600 px-3 py-1 rounded">View</button>`}
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderLeadsTable() {
+    const tbody = document.getElementById('leadsTbody');
+    const statusFilter = document.getElementById('leadFilterStatus').value;
+    const query = document.getElementById('leadSearch').value.toLowerCase();
+    tbody.innerHTML = '';
+
+    store.leads.forEach(l => {
+      if(statusFilter!=='all' && l.status!==statusFilter) return;
+      if(query && !(l.name+l.email+l.phone+l.company).toLowerCase().includes(query)) return;
+
+      const tr = document.createElement('tr');
+      tr.className = 'bg-white shadow my-2 rounded-lg table-row';
+      tr.innerHTML = `
+        <td class="px-4 py-2 font-medium">${l.name}</td>
+        <td class="px-4 py-2">${l.email}</td>
+        <td class="px-4 py-2">${l.phone||'-'}</td>
+        <td class="px-4 py-2">${l.company||'-'}</td>
+        <td class="px-4 py-2"><a href="${l.website}" target="_blank" class="text-blue-600 underline">${l.website}</a></td>
+        <td class="px-4 py-2"><span class="px-2 py-1 rounded text-xs ${statusClass(l.status)}">${l.status}</span></td>
+        <td class="px-4 py-2 text-xs text-gray-500">${new Date(l.createdAt).toLocaleString()}</td>
+        <td class="px-4 py-2 text-xs text-gray-500">${new Date(l.updatedAt).toLocaleString()}</td>
+        <td class="px-4 py-2">${l.files.length ? l.files.map(f => `<a href="${f}" target="_blank" class="text-blue-500 underline">File</a>`).join(", ") : '-'}</td>
+        <td class="px-4 py-2 flex gap-2 justify-center">
           <button onclick="openAssignModal('${l.id}')" class="px-3 py-1 rounded bg-[#8E81FA] text-white">Assign</button>
-          <button onclick="changeLeadStatus('${l.id}')" class="px-3 py-1 rounded bg-green-500 text-white">Update Status</button>
+          <button onclick="changeLeadStatus('${l.id}')" class="px-3 py-1 rounded bg-green-500 text-white">Update</button>
           <button onclick="deleteLead('${l.id}')" class="px-3 py-1 rounded bg-red-500 text-white">Delete</button>
         </td>`;
-        tbody.appendChild(tr);
-      });
-      updateCounts();
-    }
-
-    function statusClass(status) {
-      if (status === 'New') return 'bg-blue-100 text-blue-700';
-      if (status === 'In Progress') return 'bg-yellow-100 text-yellow-700';
-      if (status === 'Follow-up') return 'bg-indigo-100 text-indigo-700';
-      if (status === 'Converted') return 'bg-green-100 text-green-700';
-      if (status === 'Lost') return 'bg-red-100 text-red-700';
-      return 'bg-gray-100 text-gray-700';
-    }
-
-    function openAssignModal(leadId) {
-      const select = document.getElementById('assign_to_user'); select.innerHTML = '';
-      store.users.filter(u => u.role === 'sales').forEach(u => {
-        const opt = document.createElement('option'); opt.value = u.id; opt.textContent = `${u.name} — ${u.email}`; select.appendChild(opt);
-      });
-      document.getElementById('assign_lead_id').value = leadId;
-      openModal('assignLeadModal');
-    }
-    document.getElementById('assignLeadForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const lid = document.getElementById('assign_lead_id').value;
-      const uid = document.getElementById('assign_to_user').value;
-      const lead = store.leads.find(l => l.id === lid); if (!lead) return alert('Lead not found');
-      lead.assignedTo = uid; persist(); renderLeadsTable(); closeModal('assignLeadModal');
-      const user = store.users.find(u => u.id === uid);
-      logAction('superadmin@example.com', 'leads', `Assigned lead ${lead.name} to ${user ? user.email : uid}`);
+      tbody.appendChild(tr);
     });
+  }
 
-    function changeLeadStatus(id) {
-      const lead = store.leads.find(l => l.id === id); if (!lead) return;
-      const newStatus = prompt('Enter new status (New, In Progress, Follow-up, Converted, Lost):', lead.status);
-      if (!newStatus) return;
-      lead.status = newStatus; persist(); renderLeadsTable();
-      logAction('superadmin@example.com', 'leads', `Changed status of ${lead.name} to ${newStatus}`);
-    }
+  function renderLogsTable() {
+    const tbody = document.getElementById('logsTbody'); tbody.innerHTML = '';
+    const userQ = document.getElementById('logUserFilter').value.toLowerCase();
+    const moduleQ = document.getElementById('logModuleFilter').value.toLowerCase();
+    const query = document.getElementById('logSearch').value.toLowerCase();
 
-    function deleteLead(id) { if (!confirm('Delete lead?')) return; const idx = store.leads.findIndex(l => l.id === id); if (idx > -1) { const removed = store.leads.splice(idx, 1)[0]; persist(); renderLeadsTable(); logAction('superadmin@example.com', 'leads', `Deleted lead ${removed.name}`); } }
+    store.logs.forEach(l => {
+      if(userQ && !l.user.toLowerCase().includes(userQ)) return;
+      if(moduleQ && !l.module.toLowerCase().includes(moduleQ)) return;
+      if(query && !(l.action+l.user+l.module).toLowerCase().includes(query)) return;
 
-    function exportLeadsCSV() {
-      const rows = [['Name', 'Email', 'Phone', 'AssignedTo', 'Status']];
-      store.leads.forEach(l => rows.push([l.name, l.email || '', l.phone || '', l.assignedTo || '', l.status || '']));
-      const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'leads_export.csv'; a.click(); URL.revokeObjectURL(url);
-      logAction('superadmin@example.com', 'leads', 'Exported leads CSV');
-    }
-
-    function importLeadsCSV(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const text = ev.target.result; const lines = text.split(/\r?\n/).filter(Boolean);
-        const parsed = lines.map(line => parseCSVLine(line));
-        const headers = parsed[0].map(h => h.toLowerCase());
-        for (let i = 1; i < parsed.length; i++) {
-          const row = parsed[i]; const obj = {};
-          headers.forEach((h, idx) => obj[h] = row[idx]);
-          const lead = { id: idGen(), name: obj.name || obj['company'] || 'unknown', email: obj.email || '', phone: obj.phone || '', assignedTo: null, status: obj.status || 'New', files: [] };
-          store.leads.push(lead);
-        }
-        persist(); renderLeadsTable(); logAction('superadmin@example.com', 'leads', 'Imported leads CSV');
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-    function parseCSVLine(line) {
-      const out = []; let cur = ''; let inQuotes = false;
-      for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') { if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; } else inQuotes = !inQuotes; } else if (ch === ',' && !inQuotes) { out.push(cur); cur = ''; } else cur += ch; }
-      out.push(cur); return out.map(s => s.trim());
-    }
-
-    function renderLogsTable() {
-      const tbody = document.getElementById('logsTbody'); tbody.innerHTML = '';
-      const userQ = document.getElementById('logUserFilter').value.toLowerCase();
-      const moduleQ = document.getElementById('logModuleFilter').value.toLowerCase();
-      const q = document.getElementById('logSearch').value.toLowerCase();
-      store.logs.forEach(l => {
-        if (userQ && !l.user.toLowerCase().includes(userQ)) return;
-        if (moduleQ && !l.module.toLowerCase().includes(moduleQ)) return;
-        if (q && !(l.action.toLowerCase() + l.user.toLowerCase() + l.module.toLowerCase()).includes(q)) return;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td class='px-3 py-2 text-xs'>${new Date(l.time).toLocaleString()}</td><td class='px-3 py-2 text-sm'>${l.user}</td><td class='px-3 py-2 text-sm'>${l.module}</td><td class='px-3 py-2 text-sm text-gray-700'>${l.action}</td>`;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function downloadBackup() {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'dmt_backup.json'; a.click(); URL.revokeObjectURL(url);
-      logAction('superadmin@example.com', 'system', 'Downloaded backup');
-    }
-    function restoreBackup(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader(); r.onload = (ev) => {
-        try { const data = JSON.parse(ev.target.result); if (data.users && data.leads) { store = data; persist(); renderUsersTable(); renderLeadsTable(); renderLogsTable(); alert('Restore complete'); logAction('superadmin@example.com', 'system', 'Restored backup'); } else alert('Invalid backup file'); }
-        catch (err) { alert('Invalid JSON file'); }
-      };
-      r.readAsText(file);
-      e.target.value = '';
-    }
-
-    function globalSearchHandler(e) { const v = e.target.value.toLowerCase(); document.getElementById('userSearch').value = v; document.getElementById('leadSearch').value = v; renderUsersTable(); renderLeadsTable(); }
-
-    let usersChart, adminsChart, editorsChart, statusDonut;
-    function initCharts() {
-      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const ctxUsers = document.getElementById('chartUsers').getContext('2d');
-      usersChart = new Chart(ctxUsers, { type: 'line', data: { labels, datasets: [{ label: 'Users', data: Array(8).fill().map(() => Math.floor(Math.random() * 200) + 200), borderColor: '#4CAF50', fill: false }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
-      const ctxAdmins = document.getElementById('chartAdmins').getContext('2d');
-      adminsChart = new Chart(ctxAdmins, { type: 'line', data: { labels, datasets: [{ label: 'Admins', data: Array(8).fill(0).map(() => Math.floor(Math.random() * 5) + 1), borderColor: '#FFC107', fill: false }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
-      const ctxEditors = document.getElementById('chartEditors').getContext('2d');
-      editorsChart = new Chart(ctxEditors, { type: 'line', data: { labels, datasets: [{ label: 'Editors', data: Array(8).fill(0).map(() => Math.floor(Math.random() * 10)), borderColor: '#2196F3', fill: false }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
-      const ctxStatus = document.getElementById('statusDonut').getContext('2d');
-      statusDonut = new Chart(ctxStatus, { type: 'doughnut', data: { labels: ['New', 'In Progress', 'Follow-up', 'Converted', 'Lost'], datasets: [{ data: [1, 1, 1, 1, 1] }] }, options: { responsive: true } });
-    }
-    function updateCounts() {
-      document.getElementById('totalUsersCount').textContent = store.users.length;
-      document.getElementById('adminsCount').textContent = store.users.filter(u => u.role === 'admin').length;
-      document.getElementById('editorsCount').textContent = store.users.filter(u => u.role === 'seo' || u.role === 'content').length;
-      document.getElementById('leadsCount').textContent = store.leads.length;
-      const statuses = ['New', 'In Progress', 'Follow-up', 'Converted', 'Lost'];
-      const data = statuses.map(s => store.leads.filter(l => l.status === s).length);
-      statusDonut.data.datasets[0].data = data; statusDonut.update();
-
-      const converted = store.leads.filter(l => l.status === 'Converted').length; const convRate = store.leads.length ? Math.round((converted / store.leads.length) * 100) : 0;
-      document.getElementById('conversionText').textContent = convRate + '%';
-    }
-
-    let inactivityTimer; const TIMEOUT_MS = 15 * 60 * 1000;
-    function resetInactivity() { clearTimeout(inactivityTimer); inactivityTimer = setTimeout(() => { openModal('logoutModal'); alert('Session timed out due to inactivity'); }, TIMEOUT_MS); }
-    ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(evt => document.addEventListener(evt, resetInactivity));
-
-    document.getElementById('confirmLogout').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); alert('Logged out'); window.location.href = './login.html'; });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadStore(); initCharts(); renderUsersTable(); renderLeadsTable(); renderLogsTable(); updateCounts(); resetInactivity();
-      const greetings = [{ text: "Hi, ", highlight: "Superadmin" }, { text: "Welcome, ", highlight: "Superadmin" }, { text: "Have a great day, ", highlight: "Superadmin" }];
-      let index = 0; let charIndex = 0; let isDeleting = false; const greetingEl = document.getElementById("greeting");
-      function typeEffect() { const current = greetings[index]; const fullText = current.text + current.highlight; if (isDeleting) charIndex--; else charIndex++; let typedText = fullText.substring(0, charIndex); if (typedText.includes(current.highlight)) typedText = typedText.replace(current.highlight, `<span class='text-[#f89e1b]'>${current.highlight}</span>`); greetingEl.innerHTML = typedText; let speed = isDeleting ? 40 : 70; if (!isDeleting && charIndex === fullText.length) { speed = 1000; isDeleting = true; } else if (isDeleting && charIndex === 0) { isDeleting = false; index = (index + 1) % greetings.length; speed = 300; } setTimeout(typeEffect, speed); }
-      setTimeout(typeEffect, 500);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class='px-3 py-2 text-xs'>${new Date(l.time).toLocaleString()}</td>
+                      <td class='px-3 py-2 text-sm'>${l.user}</td>
+                      <td class='px-3 py-2 text-sm'>${l.module}</td>
+                      <td class='px-3 py-2 text-sm text-gray-700'>${l.action}</td>`;
+      tbody.appendChild(tr);
     });
+  }
 
-    function wipeAllData() { if (!confirm('Wipe all local data?')) return; localStorage.removeItem(STORAGE_KEY); seedData(); loadStore(); renderUsersTable(); renderLeadsTable(); renderLogsTable(); alert('Wiped local data and reseeded.'); }
-  </script>
+  // ---------- COUNTS & CHARTS ----------
+  function updateCounts() {
+    document.getElementById('totalUsersCount').textContent = store.users.length;
+    document.getElementById('adminsCount').textContent = store.users.filter(u=>u.role==='admin').length;
+    document.getElementById('editorsCount').textContent = store.users.filter(u=>u.role==='seo'||u.role==='content').length;
+    document.getElementById('leadsCount').textContent = store.leads.length;
+
+    const data = LEAD_STATUSES.map(s => store.leads.filter(l=>l.status===s).length);
+    if(statusDonut){ statusDonut.data.datasets[0].data = data; statusDonut.update(); }
+
+    const converted = store.leads.filter(l=>l.status==='Converted').length;
+    document.getElementById('conversionText').textContent = store.leads.length?Math.round((converted/store.leads.length)*100)+'%':'0%';
+  }
+
+  function initCharts() {
+    const ctxStatus = document.getElementById('statusDonut').getContext('2d');
+    statusDonut = new Chart(ctxStatus, { type:'doughnut', data:{ labels:LEAD_STATUSES, datasets:[{ data:[0,0,0,0,0] }] }, options:{ responsive:true } });
+  }
+
+  // ---------- GREETING ----------
+  function initGreeting() {
+    const greetings = ["Hi, Superadmin","Welcome, Superadmin","Have a great day, Superadmin"];
+    const el = document.getElementById("greeting");
+    let i=0, j=0, deleting=false;
+
+    function type() {
+      let text = greetings[i].substring(0,j);
+      el.innerHTML = text.replace("Superadmin", `<span class='text-[#f89e1b]'>Superadmin</span>`);
+      if(!deleting){ j++; if(j>greetings[i].length){ deleting=true; setTimeout(type,1000); return; } }
+      else{ j--; if(j===0){ deleting=false; i=(i+1)%greetings.length; } }
+      setTimeout(type, deleting?40:70);
+    }
+    setTimeout(type,500);
+  }
+
+  // ---------- INIT ----------
+  document.addEventListener('DOMContentLoaded', () => {
+    initCharts();
+    fetchUsers();
+    fetchLeads();
+    renderLogsTable();
+    updateCounts();
+    initGreeting();
+  });
+</script>
+
+<script>
+  // -------------------- OPEN EDIT USER --------------------
+function openEditUser(id) {
+  const user = store.users.find(u => u.id === id);
+  if (!user) return;
+  document.getElementById("edit_id").value = user.id;
+  document.getElementById("edit_name").value = user.name;
+  document.getElementById("edit_email").value = user.email;
+  document.getElementById("edit_role").value = user.role;
+  document.getElementById("edit_designation").value = user.designation || "";
+  openModal("editUserModal");
+}
+
+// -------------------- ADD USER --------------------
+document.getElementById("addUserForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const user = {
+    name: document.getElementById("add_name").value,
+    email: document.getElementById("add_email").value,
+    role: document.getElementById("add_role").value,
+    designation: document.getElementById("add_designation").value,
+    password: "123456" // default password; you can prompt or auto-generate
+  };
+  try {
+    const res = await fetch("http://localhost:5050/api/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(user)
+    });
+    const data = await res.json();
+    if (res.ok) {
+      fetchUsers();
+      closeModal("addUserModal");
+      e.target.reset();
+      alert("User added successfully!");
+    } else {
+      alert(data.error || "Error adding user");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error adding user");
+  }
+});
+
+// -------------------- EDIT USER --------------------
+document.getElementById("editUserForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = document.getElementById("edit_id").value;
+  const updatedUser = {
+    name: document.getElementById("edit_name").value,
+    email: document.getElementById("edit_email").value,
+    role: document.getElementById("edit_role").value,
+    designation: document.getElementById("edit_designation").value
+  };
+  try {
+    const res = await fetch(`http://localhost:5050/api/users/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updatedUser)
+    });
+    const data = await res.json();
+    if (res.ok) {
+      fetchUsers();
+      closeModal("editUserModal");
+      alert("User updated successfully!");
+    } else {
+      alert(data.error || "Error updating user");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error updating user");
+  }
+});
+
+// -------------------- DELETE USER --------------------
+async function deleteUserById(id) {
+  if (!confirm("Delete this user?")) return;
+  try {
+    const res = await fetch(`http://localhost:5050/api/users/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (res.ok) {
+      fetchUsers();
+      closeModal("editUserModal");
+      alert("User deleted successfully!");
+    } else {
+      alert(data.error || "Error deleting user");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error deleting user");
+  }
+}
+
+</script>
+
+<script>
+  function openAssignModal(leadId) {
+    const lead = store.leads.find(l => l.id === leadId);
+    if (!lead) return;
+
+    // filter only sales role users
+    let userOptions = store.users
+      .filter(u => u.role === "sales")
+      .map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`)
+      .join("");
+
+    if (!userOptions) {
+      alert("No Sales users available to assign");
+      return;
+    }
+
+    const modalHtml = `
+      <div id="assignModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+        <div class="bg-white p-6 rounded-lg w-80 shadow-lg">
+          <h2 class="text-lg font-semibold mb-3">Assign Lead</h2>
+          <select id="assignUserSelect" class="w-full border rounded p-2 mb-4">
+            <option value="">-- Select Sales User --</option>
+            ${userOptions}
+          </select>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeAssignModal()" class="px-4 py-2 rounded bg-gray-300">Cancel</button>
+            <button onclick="confirmAssign('${leadId}')" class="px-4 py-2 rounded bg-[#8E81FA] text-white">Assign</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+  }
+
+  function closeAssignModal() {
+    document.getElementById("assignModal")?.remove();
+  }
+
+  function confirmAssign(leadId) {
+    const userId = document.getElementById("assignUserSelect").value;
+    if (!userId) return alert("Please select a Sales user");
+
+    const lead = store.leads.find(l => l.id === leadId);
+    if (!lead) return;
+
+    lead.assignedTo = userId;
+    lead.updatedAt = new Date().toISOString();
+    persist();
+    renderLeadsTable();
+    logAction("superadmin@example.com", "leads", `Assigned lead ${lead.name} to ${store.users.find(u => u.id === userId).name}`);
+    closeAssignModal();
+  }
+
+  // Update Lead Status
+  function changeLeadStatus(id) {
+    const lead = store.leads.find(l => l.id === id);
+    if (!lead) return;
+
+    const newStatus = prompt('Enter new status (New, In Progress, Follow-up, Converted, Lost):', lead.status);
+    if (!newStatus) return;
+
+    lead.status = newStatus.trim();
+    lead.updatedAt = new Date().toISOString();
+    persist();
+    renderLeadsTable();
+    logAction('superadmin@example.com', 'leads', `Changed status of ${lead.name} to ${newStatus}`);
+  }
+
+  // Delete Lead
+  function deleteLead(id) {
+    if (!confirm('Delete lead?')) return;
+
+    const idx = store.leads.findIndex(l => l.id === id);
+    if (idx > -1) {
+      const removed = store.leads.splice(idx, 1)[0];
+      persist();
+      renderLeadsTable();
+      logAction('superadmin@example.com', 'leads', `Deleted lead ${removed.name}`);
+    }
+  }
+</script>
+
+
 
 </body>
 </html>
