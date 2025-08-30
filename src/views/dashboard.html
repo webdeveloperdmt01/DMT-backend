@@ -126,27 +126,6 @@
     </header>
 
     <section class="p-5 space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div
-          class="bg-gradient-to-br from-blue-500 via-sky-400 to-cyan-300 text-white rounded-xl shadow-lg p-6 transition-all">
-          <h2 class="text-sm font-semibold mb-1">Total Users</h2>
-          <p id="totalUsersCount" class="text-3xl font-bold">0</p>
-          <canvas id="chartUsers" height="80"></canvas>
-        </div>
-        <div
-          class="bg-gradient-to-br from-purple-500 via-violet-400 to-pink-300 text-white rounded-xl shadow-lg p-6 transition-all">
-          <h2 class="text-sm font-semibold mb-1">Admins</h2>
-          <p id="adminsCount" class="text-3xl font-bold">0</p>
-          <canvas id="chartAdmins" height="80"></canvas>
-        </div>
-        <div
-          class="bg-gradient-to-br from-green-500 via-emerald-400 to-lime-300 text-white rounded-xl shadow-lg p-6 transition-all">
-          <h2 class="text-sm font-semibold mb-1">Blog Editors</h2>
-          <p id="editorsCount" class="text-3xl font-bold">0</p>
-          <canvas id="chartEditors" height="80"></canvas>
-        </div>
-      </div>
-
 
       <div class="bg-white rounded-xl shadow-lg p-6">
         <h2 class="text-sm font-semibold mb-2">Leads Overview</h2>
@@ -168,31 +147,33 @@
 
 
 
-      <div id="userSection" data-current-role="superadmin" class="bg-white rounded-xl shadow p-5">
-        <div class="block md:flex justify-between items-center mb-4">
-          <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manage Users & Roles</h2>
-          <div class="block md:flex gap-2">
-            <input id="userSearch" type="text" placeholder="Search users..."
-              class="border px-3 py-1 rounded-lg mt-4 md:mt-0" oninput="renderUsersTable()" />
-            <button onclick="openModal('addUserModal')"
-              class="px-3 py-1 rounded bg-[#8E81FA] text-white mt-4 md:mt-0">Add User</button>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table id="usersTable" class="min-w-full border-separate border-spacing-y-2">
-            <thead>
-              <tr class="bg-gray-100 text-nowrap">
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 rounded-l-lg">Name / Email</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Role</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Designation</th>
-                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 flex justify-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="text-sm text-gray-700 text-nowrap" id="usersTbody">
-            </tbody>
-          </table>
-        </div>
-      </div>
+ <div id="userSection" data-current-role="superadmin" class="bg-white rounded-xl shadow p-5">
+  <div class="block md:flex justify-between items-center mb-4">
+    <h2 class="text-xl md:text-2xl font-bold text-gray-800">Manage Users & Roles</h2>
+    <div class="sm:block md:flex gap-2">
+      <input id="userSearch" type="text" placeholder="Search users..."
+        class="border px-3 py-1 rounded-lg mt-2 md:mt-0" oninput="renderUsersTable()" />
+      <button onclick="openModal('addUserModal')"
+        class="px-3 py-1 rounded bg-[#8E81FA] text-white mt-2 md:mt-0">Add User</button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table id="usersTable" class="min-w-full border-separate border-spacing-y-2">
+      <thead>
+        <tr class="bg-gray-100 text-nowrap">
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Name</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Email</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Role</th>
+          <th class="px-6 py-3 text-center text-sm font-semibold text-gray-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="text-sm text-gray-700 text-nowrap" id="usersTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+
 
       <div id="leadsSection" class="bg-white rounded-xl shadow p-5">
   <div class="block md:flex justify-between items-center mb-4">
@@ -222,9 +203,9 @@
           <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Company</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Website</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Status</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Created</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Assign To</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Updated</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Files</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600">Recieve At</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 flex justify-center">Actions</th>
         </tr>
       </thead>
@@ -426,6 +407,7 @@
   </div>
 
   <!-- JS -->
+
 <script>
   // ---------- CONSTANTS ----------
   const STORAGE_KEY = 'dmt_superadmin_v1';
@@ -439,14 +421,11 @@
   };
 
   let store = { users: [], leads: [], logs: [] };
-  let statusDonut;
+  let charts = {}; // to track active charts
 
   // ---------- UTILS ----------
-  function idGen() { return 'id_' + Math.random().toString(36).slice(2, 9); }
-  function persistLogs() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ logs: store.logs })); }
-
   function roleLabel(r) {
-    switch(r) {
+    switch (r) {
       case 'superadmin': return 'Super Admin';
       case 'admin': return 'Admin';
       case 'sales': return 'Sales';
@@ -455,9 +434,8 @@
       default: return r;
     }
   }
-
   function statusClass(status) {
-    switch(status) {
+    switch (status) {
       case 'New': return 'bg-blue-100 text-blue-700';
       case 'In Progress': return 'bg-yellow-100 text-yellow-700';
       case 'Follow-up': return 'bg-indigo-100 text-indigo-700';
@@ -466,364 +444,341 @@
       default: return 'bg-gray-100 text-gray-700';
     }
   }
-
-  // ---------- MODALS & SIDEBAR ----------
-  function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('-translate-x-full');
-    document.getElementById('sidebarOverlay').classList.toggle('hidden');
-  }
-
-  function scrollToSection(sel) {
-    document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
-  function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
-
-  document.addEventListener('click', e => {
-    if(e.target.classList?.contains('modal-overlay')) e.target.parentElement.classList.add('hidden');
-  });
-
-  // ---------- LOGS ----------
-  function logAction(user='system', module='general', action='') {
+  function logAction(user = 'system', module = 'general', action = '') {
     store.logs.unshift({ time: new Date().toISOString(), user, module, action });
-    if(store.logs.length > 1000) store.logs.pop();
-    persistLogs();
-    renderLogsTable();
+    if (store.logs.length > 1000) store.logs.pop();
+    renderLogsTable?.();
   }
 
-  // ---------- API FETCH ----------
+  // ---------- FETCH ----------
+  async function safeJson(res) {
+    try { return await res.json(); }
+    catch { throw new Error("Invalid JSON (API may be down)"); }
+  }
   async function fetchUsers() {
     try {
       const res = await fetch("http://localhost:5050/api/users");
-      const data = await res.json();
-      store.users = data.map(u => ({ id: u._id, name: u.name, email: u.email, role: u.role, designation: u.designation || "" }));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      store.users = await safeJson(res);
       renderUsersTable();
-      updateCounts();
-      logAction("system", "users", "Fetched users from backend");
-    } catch (err) {
-      console.error(err);
-      alert("Unable to load users from backend");
-    }
+      logAction("system", "users", "Fetched users");
+    } catch (err) { console.error(err); alert("Unable to load users: " + err.message); }
   }
-
   async function fetchLeads() {
     try {
       const res = await fetch("http://localhost:5050/api/leads");
-      const data = await res.json();
-      store.leads = data.map(ld => ({
-        id: idGen(),
-        name: ld.name, email: ld.email, phone: ld.phone, company: ld.company || "-", 
-        website: ld.website || "-", message: ld.message || "-", assignedTo: null, status: "New", files: []
-      }));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      store.leads = await safeJson(res);
       renderLeadsTable();
-      updateCounts();
-      logAction("system", "leads", "Fetched leads from backend");
-    } catch (err) {
-      console.error(err);
-      alert("Unable to load leads from backend");
-    }
+      updateReports();
+      logAction("system", "leads", "Fetched leads");
+    } catch (err) { console.error(err); alert("Unable to load leads: " + err.message); }
   }
 
-  // ---------- TABLE RENDERING ----------
-  function renderUsersTable() {
-    const tbody = document.getElementById('usersTbody');
-    const query = document.getElementById('userSearch').value.toLowerCase();
-    const currentRole = document.getElementById('userSection').dataset.currentRole;
-    tbody.innerHTML = '';
+  // ---------- USERS ----------
+function renderUsersTable() {
+  const tbody = document.getElementById('usersTbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
 
-    store.users.forEach(u => {
-      if(query && !(u.name + u.email).toLowerCase().includes(query)) return;
-      const tr = document.createElement('tr');
-      tr.className = 'bg-white shadow my-2 rounded-lg table-row';
-      tr.innerHTML = `
-        <td class="px-4 py-2 font-medium">${u.name}<div class="text-xs text-gray-500">${u.email}</div></td>
-        <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-semibold ${ROLE_BADGES[u.role] || ROLE_BADGES.content}">${roleLabel(u.role)}</span></td>
-        <td class="px-6 py-4">${u.designation || '-'}</td>
-        <td class="px-6 py-4 flex gap-2 justify-center">
-          ${currentRole==='superadmin'?`<button onclick="openEditUser('${u.id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded">Edit</button>
-          <button onclick="confirmDeleteUser('${u.id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">Delete</button>`:
-          `<button disabled class="bg-gray-300 text-gray-600 px-3 py-1 rounded">View</button>`}
-        </td>`;
-      tbody.appendChild(tr);
-    });
+  const searchVal = document.getElementById('userSearch')?.value.toLowerCase() || '';
+
+  const filtered = store.users.filter(u =>
+    u.name.toLowerCase().includes(searchVal) ||
+    u.email.toLowerCase().includes(searchVal) ||
+    u.role.toLowerCase().includes(searchVal)
+  );
+
+  filtered.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.className = 'bg-white shadow my-2 rounded-lg table-row';
+    tr.innerHTML = `
+      <td class="px-4 py-2">${u.name}</td>
+      <td class="px-4 py-2">${u.email}</td>
+      <td class="px-4 py-2">${roleLabel(u.role)}</td>
+      <td class="px-4 py-2 flex gap-2 justify-center">
+        <button onclick='openEditUserModal(${JSON.stringify(u)})' class="px-3 py-1 rounded bg-[#8E81FA] text-white">Edit</button>
+        <button onclick="deleteUserById('${u._id}')" class="px-3 py-1 rounded bg-red-500 text-white">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+
+
+  async function addUser(e) {
+    e.preventDefault();
+    const body = {
+      name: document.getElementById('add_name').value,
+      email: document.getElementById('add_email').value,
+      role: document.getElementById('add_role').value,
+      designation: document.getElementById('add_designation').value
+    };
+    try {
+      const res = await fetch("http://localhost:5050/api/users", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await safeJson(res);
+      fetchUsers();
+      logAction("superadmin", "users", `Added user ${body.name}`);
+      closeModal("addUserModal");
+    } catch (err) { console.error(err); alert("Failed to add user: " + err.message); }
+  }
+  function openEditUserModal(user) {
+    document.getElementById("edit_id").value = user._id;
+    document.getElementById("edit_name").value = user.name;
+    document.getElementById("edit_email").value = user.email;
+    document.getElementById("edit_role").value = user.role;
+    document.getElementById("edit_designation").value = user.designation || "";
+    openModal("editUserModal");
+  }
+  async function editUser(e) {
+    e.preventDefault();
+    const id = document.getElementById("edit_id").value;
+    const body = {
+      name: document.getElementById("edit_name").value,
+      email: document.getElementById("edit_email").value,
+      role: document.getElementById("edit_role").value,
+      designation: document.getElementById("edit_designation").value
+    };
+    try {
+      const res = await fetch(`http://localhost:5050/api/users/${id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await safeJson(res);
+      fetchUsers();
+      logAction("superadmin", "users", `Edited user ${body.name}`);
+      closeModal("editUserModal");
+    } catch (err) { console.error(err); alert("Failed to update user: " + err.message); }
+  }
+  async function deleteUserById(id) {
+    if (!confirm("Delete this user?")) return;
+    try {
+      const res = await fetch(`http://localhost:5050/api/users/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      fetchUsers();
+      logAction("superadmin", "users", `Deleted user ${id}`);
+      closeModal("editUserModal");
+    } catch (err) { console.error(err); alert("Failed to delete user: " + err.message); }
   }
 
+  // ---------- LEADS ----------
   function renderLeadsTable() {
-    const tbody = document.getElementById('leadsTbody');
-    const statusFilter = document.getElementById('leadFilterStatus').value;
-    const query = document.getElementById('leadSearch').value.toLowerCase();
-    tbody.innerHTML = '';
+  const tbody = document.getElementById('leadsTbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  store.leads.forEach(l => {
+    const tr = document.createElement('tr');
+    tr.className = 'bg-white shadow my-2 rounded-lg table-row';
 
-    store.leads.forEach(l => {
-      if(statusFilter!=='all' && l.status!==statusFilter) return;
-      if(query && !(l.name+l.email+l.phone+l.company).toLowerCase().includes(query)) return;
+    const assigned = l.assignedTo ? l.assignedTo.name : '-';
+    const assignedAt = l.assignedAt 
+      ? new Date(l.assignedAt).toLocaleString() 
+      : '-';
+    const createdAt = l.createdAt 
+      ? new Date(l.createdAt).toLocaleString() 
+      : '-';
 
-      const tr = document.createElement('tr');
-      tr.className = 'bg-white shadow my-2 rounded-lg table-row';
-      tr.innerHTML = `
-        <td class="px-4 py-2 font-medium">${l.name}</td>
-        <td class="px-4 py-2">${l.email}</td>
-        <td class="px-4 py-2">${l.phone||'-'}</td>
-        <td class="px-4 py-2">${l.company||'-'}</td>
-        <td class="px-4 py-2"><a href="${l.website}" target="_blank" class="text-blue-600 underline">${l.website}</a></td>
-        <td class="px-4 py-2"><span class="px-2 py-1 rounded text-xs ${statusClass(l.status)}">${l.status}</span></td>
-        <td class="px-4 py-2 text-xs text-gray-500">${new Date(l.createdAt).toLocaleString()}</td>
-        <td class="px-4 py-2 text-xs text-gray-500">${new Date(l.updatedAt).toLocaleString()}</td>
-        <td class="px-4 py-2">${l.files.length ? l.files.map(f => `<a href="${f}" target="_blank" class="text-blue-500 underline">File</a>`).join(", ") : '-'}</td>
-        <td class="px-4 py-2 flex gap-2 justify-center">
-          <button onclick="openAssignModal('${l.id}')" class="px-3 py-1 rounded bg-[#8E81FA] text-white">Assign</button>
-          <button onclick="changeLeadStatus('${l.id}')" class="px-3 py-1 rounded bg-green-500 text-white">Update</button>
-          <button onclick="deleteLead('${l.id}')" class="px-3 py-1 rounded bg-red-500 text-white">Delete</button>
-        </td>`;
-      tbody.appendChild(tr);
-    });
+    tr.innerHTML = `
+      <td class="px-4 py-2">${l.name}</td>
+      <td class="px-4 py-2">${l.email}</td>
+      <td class="px-4 py-2">${l.phone || '-'}</td>
+      <td class="px-4 py-2">${l.company || '-'}</td>
+      <td class="px-4 py-2">
+        ${l.website 
+          ? `<a href="${l.website}" target="_blank" class="text-blue-600 underline">${l.website}</a>` 
+          : '-'}
+      </td>
+      <td class="px-4 py-2">
+        <span class="px-2 py-1 rounded text-xs ${statusClass(l.status)}">${l.status}</span>
+      </td>
+      <td class="px-4 py-2">${assigned}</td>
+      <td class="px-4 py-2">${assignedAt}</td>
+      <td class="px-4 py-2">${createdAt}</td>
+      <td class="px-4 py-2 flex gap-2 justify-center">
+        <button onclick="openAssignLeadModal('${l._id}')" class="px-3 py-1 rounded bg-[#8E81FA] text-white">Assign</button>
+        <button onclick="updateLeadStatus('${l._id}')" class="px-3 py-1 rounded bg-green-500 text-white">Update</button>
+        <button onclick="deleteLead('${l._id}')" class="px-3 py-1 rounded bg-red-500 text-white">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+  async function addLead(e) {
+    e.preventDefault();
+    const body = {
+      name: document.getElementById("lead_name").value,
+      email: document.getElementById("lead_email").value,
+      phone: document.getElementById("lead_phone").value,
+      status: document.getElementById("lead_status").value
+    };
+    try {
+      const res = await fetch("http://localhost:5050/api/leads", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await safeJson(res);
+      fetchLeads();
+      logAction("sales", "leads", `Added lead ${body.name}`);
+      closeModal("addLeadModal");
+    } catch (err) { console.error(err); alert("Failed to add lead: " + err.message); }
+  }
+  function openAssignLeadModal(leadId) {
+    document.getElementById("assign_lead_id").value = leadId;
+    const select = document.getElementById("assign_to_user");
+    select.innerHTML = store.users.filter(u => u.role === "sales")
+      .map(u => `<option value="${u._id}">${u.name}</option>`).join("");
+    openModal("assignLeadModal");
+  }
+  async function assignLead(e) {
+    e.preventDefault();
+    const leadId = document.getElementById("assign_lead_id").value;
+    const userId = document.getElementById("assign_to_user").value;
+    try {
+      const res = await fetch(`http://localhost:5050/api/leads/${leadId}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assignedTo: userId })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await safeJson(res);
+      fetchLeads();
+      logAction("admin", "leads", `Assigned lead ${leadId} to user ${userId}`);
+      closeModal("assignLeadModal");
+    } catch (err) { console.error(err); alert("Failed to assign lead: " + err.message); }
+  }
+  async function updateLeadStatus(leadId) {
+    const lead = store.leads.find(l => l._id === leadId);
+    const newStatus = prompt("Enter new status:", lead.status);
+    if (!newStatus) return;
+    try {
+      const res = await fetch(`http://localhost:5050/api/leads/${leadId}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: newStatus })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await safeJson(res);
+      fetchLeads();
+      logAction("sales", "leads", `Updated lead ${leadId} status to ${newStatus}`);
+    } catch (err) { console.error(err); alert("Failed to update status: " + err.message); }
+  }
+  async function deleteLead(leadId) {
+    if (!confirm("Delete this lead?")) return;
+    try {
+      const res = await fetch(`http://localhost:5050/api/leads/${leadId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      fetchLeads();
+      logAction("admin", "leads", `Deleted lead ${leadId}`);
+    } catch (err) { console.error(err); alert("Failed to delete lead: " + err.message); }
   }
 
+  // ---------- LOGS ----------
   function renderLogsTable() {
-    const tbody = document.getElementById('logsTbody'); tbody.innerHTML = '';
-    const userQ = document.getElementById('logUserFilter').value.toLowerCase();
-    const moduleQ = document.getElementById('logModuleFilter').value.toLowerCase();
-    const query = document.getElementById('logSearch').value.toLowerCase();
-
-    store.logs.forEach(l => {
-      if(userQ && !l.user.toLowerCase().includes(userQ)) return;
-      if(moduleQ && !l.module.toLowerCase().includes(moduleQ)) return;
-      if(query && !(l.action+l.user+l.module).toLowerCase().includes(query)) return;
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td class='px-3 py-2 text-xs'>${new Date(l.time).toLocaleString()}</td>
-                      <td class='px-3 py-2 text-sm'>${l.user}</td>
-                      <td class='px-3 py-2 text-sm'>${l.module}</td>
-                      <td class='px-3 py-2 text-sm text-gray-700'>${l.action}</td>`;
-      tbody.appendChild(tr);
-    });
+    const tbody = document.getElementById("logsTbody");
+    if (!tbody) return;
+    const filterUser = document.getElementById("logUserFilter")?.value.toLowerCase() || "";
+    const filterModule = document.getElementById("logModuleFilter")?.value.toLowerCase() || "";
+    const search = document.getElementById("logSearch")?.value.toLowerCase() || "";
+    tbody.innerHTML = "";
+    store.logs
+      .filter(l =>
+        (!filterUser || l.user.toLowerCase().includes(filterUser)) &&
+        (!filterModule || l.module.toLowerCase().includes(filterModule)) &&
+        (!search || l.action.toLowerCase().includes(search))
+      )
+      .forEach(l => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="px-3 py-2">${new Date(l.time).toLocaleString()}</td>
+          <td class="px-3 py-2">${l.user}</td>
+          <td class="px-3 py-2">${l.module}</td>
+          <td class="px-3 py-2">${l.action}</td>
+        `;
+        tbody.appendChild(tr);
+      });
   }
 
-  // ---------- COUNTS & CHARTS ----------
-  function updateCounts() {
-    document.getElementById('totalUsersCount').textContent = store.users.length;
-    document.getElementById('adminsCount').textContent = store.users.filter(u=>u.role==='admin').length;
-    document.getElementById('editorsCount').textContent = store.users.filter(u=>u.role==='seo'||u.role==='content').length;
-    document.getElementById('leadsCount').textContent = store.leads.length;
+  // ---------- REPORTS ----------
+  function updateReports() {
+    if (typeof Chart === "undefined") return;
+    const statusCounts = {};
+    LEAD_STATUSES.forEach(s => statusCounts[s] = 0);
+    store.leads.forEach(l => { statusCounts[l.status] = (statusCounts[l.status] || 0) + 1; });
 
-    const data = LEAD_STATUSES.map(s => store.leads.filter(l=>l.status===s).length);
-    if(statusDonut){ statusDonut.data.datasets[0].data = data; statusDonut.update(); }
-
-    const converted = store.leads.filter(l=>l.status==='Converted').length;
-    document.getElementById('conversionText').textContent = store.leads.length?Math.round((converted/store.leads.length)*100)+'%':'0%';
-  }
-
-  function initCharts() {
-    const ctxStatus = document.getElementById('statusDonut').getContext('2d');
-    statusDonut = new Chart(ctxStatus, { type:'doughnut', data:{ labels:LEAD_STATUSES, datasets:[{ data:[0,0,0,0,0] }] }, options:{ responsive:true } });
-  }
-
-  // ---------- GREETING ----------
-  function initGreeting() {
-    const greetings = ["Hi, Superadmin","Welcome, Superadmin","Have a great day, Superadmin"];
-    const el = document.getElementById("greeting");
-    let i=0, j=0, deleting=false;
-
-    function type() {
-      let text = greetings[i].substring(0,j);
-      el.innerHTML = text.replace("Superadmin", `<span class='text-[#f89e1b]'>Superadmin</span>`);
-      if(!deleting){ j++; if(j>greetings[i].length){ deleting=true; setTimeout(type,1000); return; } }
-      else{ j--; if(j===0){ deleting=false; i=(i+1)%greetings.length; } }
-      setTimeout(type, deleting?40:70);
+    const ctx = document.getElementById("statusDonut")?.getContext("2d");
+    if (ctx) {
+      if (charts.donut) charts.donut.destroy();
+      charts.donut = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(statusCounts),
+          datasets: [{ data: Object.values(statusCounts) }]
+        }
+      });
     }
-    setTimeout(type,500);
+
+    const total = store.leads.length;
+    const converted = store.leads.filter(l => l.status === "Converted").length;
+    document.getElementById("conversionText").textContent = total ? Math.round((converted / total) * 100) + "%" : "0%";
   }
+
+  // ---------- MODAL ----------
+  function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
+  function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
 
   // ---------- INIT ----------
-  document.addEventListener('DOMContentLoaded', () => {
-    initCharts();
+  document.addEventListener("DOMContentLoaded", () => {
     fetchUsers();
     fetchLeads();
-    renderLogsTable();
-    updateCounts();
-    initGreeting();
+
+    document.getElementById("addUserForm")?.addEventListener("submit", addUser);
+    document.getElementById("editUserForm")?.addEventListener("submit", editUser);
+    document.getElementById("addLeadForm")?.addEventListener("submit", addLead);
+    document.getElementById("assignLeadForm")?.addEventListener("submit", assignLead);
+    document.getElementById("confirmLogout")?.addEventListener("click", () => { alert("Logged out!"); });
   });
 </script>
 
 <script>
-  // -------------------- OPEN EDIT USER --------------------
-function openEditUser(id) {
-  const user = store.users.find(u => u.id === id);
-  if (!user) return;
-  document.getElementById("edit_id").value = user.id;
-  document.getElementById("edit_name").value = user.name;
-  document.getElementById("edit_email").value = user.email;
-  document.getElementById("edit_role").value = user.role;
-  document.getElementById("edit_designation").value = user.designation || "";
-  openModal("editUserModal");
+  function typeGreeting() {
+  const hour = new Date().getHours();
+  let greetText = "";
+
+  if (hour < 12) greetText = "Good Morning";
+  else if (hour < 18) greetText = "Good Afternoon";
+  else greetText = "Good Evening";
+
+  const superAdminName = "Super Admin";
+
+  const fullText = `${greetText}, ${superAdminName} 👋`;
+
+  const greetingEl = document.getElementById("greeting");
+  let i = 0;
+  greetingEl.textContent = "";
+  function type() {
+    if (i < fullText.length) {
+      greetingEl.textContent += fullText.charAt(i);
+      i++;
+      setTimeout(type, 100);
+    }
+  }
+
+  type();
 }
 
-// -------------------- ADD USER --------------------
-document.getElementById("addUserForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const user = {
-    name: document.getElementById("add_name").value,
-    email: document.getElementById("add_email").value,
-    role: document.getElementById("add_role").value,
-    designation: document.getElementById("add_designation").value,
-    password: "123456" // default password; you can prompt or auto-generate
-  };
-  try {
-    const res = await fetch("http://localhost:5050/api/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(user)
-    });
-    const data = await res.json();
-    if (res.ok) {
-      fetchUsers();
-      closeModal("addUserModal");
-      e.target.reset();
-      alert("User added successfully!");
-    } else {
-      alert(data.error || "Error adding user");
-    }
-  } catch (err) {
-    console.error(err);
-    alert("Error adding user");
-  }
-});
+function initCursor() {
+  const cursorEl = document.querySelector(".cursor");
+  if (!cursorEl) return;
 
-// -------------------- EDIT USER --------------------
-document.getElementById("editUserForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const id = document.getElementById("edit_id").value;
-  const updatedUser = {
-    name: document.getElementById("edit_name").value,
-    email: document.getElementById("edit_email").value,
-    role: document.getElementById("edit_role").value,
-    designation: document.getElementById("edit_designation").value
-  };
-  try {
-    const res = await fetch(`http://localhost:5050/api/users/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updatedUser)
-    });
-    const data = await res.json();
-    if (res.ok) {
-      fetchUsers();
-      closeModal("editUserModal");
-      alert("User updated successfully!");
-    } else {
-      alert(data.error || "Error updating user");
-    }
-  } catch (err) {
-    console.error(err);
-    alert("Error updating user");
-  }
-});
-
-// -------------------- DELETE USER --------------------
-async function deleteUserById(id) {
-  if (!confirm("Delete this user?")) return;
-  try {
-    const res = await fetch(`http://localhost:5050/api/users/${id}`, { method: "DELETE" });
-    const data = await res.json();
-    if (res.ok) {
-      fetchUsers();
-      closeModal("editUserModal");
-      alert("User deleted successfully!");
-    } else {
-      alert(data.error || "Error deleting user");
-    }
-  } catch (err) {
-    console.error(err);
-    alert("Error deleting user");
-  }
+  cursorEl.classList.add();
 }
+document.addEventListener("DOMContentLoaded", () => {
+  typeGreeting();
+  initCursor();
+});
 
 </script>
-
-<script>
-  function openAssignModal(leadId) {
-    const lead = store.leads.find(l => l.id === leadId);
-    if (!lead) return;
-
-    // filter only sales role users
-    let userOptions = store.users
-      .filter(u => u.role === "sales")
-      .map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`)
-      .join("");
-
-    if (!userOptions) {
-      alert("No Sales users available to assign");
-      return;
-    }
-
-    const modalHtml = `
-      <div id="assignModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-        <div class="bg-white p-6 rounded-lg w-80 shadow-lg">
-          <h2 class="text-lg font-semibold mb-3">Assign Lead</h2>
-          <select id="assignUserSelect" class="w-full border rounded p-2 mb-4">
-            <option value="">-- Select Sales User --</option>
-            ${userOptions}
-          </select>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeAssignModal()" class="px-4 py-2 rounded bg-gray-300">Cancel</button>
-            <button onclick="confirmAssign('${leadId}')" class="px-4 py-2 rounded bg-[#8E81FA] text-white">Assign</button>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.insertAdjacentHTML("beforeend", modalHtml);
-  }
-
-  function closeAssignModal() {
-    document.getElementById("assignModal")?.remove();
-  }
-
-  function confirmAssign(leadId) {
-    const userId = document.getElementById("assignUserSelect").value;
-    if (!userId) return alert("Please select a Sales user");
-
-    const lead = store.leads.find(l => l.id === leadId);
-    if (!lead) return;
-
-    lead.assignedTo = userId;
-    lead.updatedAt = new Date().toISOString();
-    persist();
-    renderLeadsTable();
-    logAction("superadmin@example.com", "leads", `Assigned lead ${lead.name} to ${store.users.find(u => u.id === userId).name}`);
-    closeAssignModal();
-  }
-
-  // Update Lead Status
-  function changeLeadStatus(id) {
-    const lead = store.leads.find(l => l.id === id);
-    if (!lead) return;
-
-    const newStatus = prompt('Enter new status (New, In Progress, Follow-up, Converted, Lost):', lead.status);
-    if (!newStatus) return;
-
-    lead.status = newStatus.trim();
-    lead.updatedAt = new Date().toISOString();
-    persist();
-    renderLeadsTable();
-    logAction('superadmin@example.com', 'leads', `Changed status of ${lead.name} to ${newStatus}`);
-  }
-
-  // Delete Lead
-  function deleteLead(id) {
-    if (!confirm('Delete lead?')) return;
-
-    const idx = store.leads.findIndex(l => l.id === id);
-    if (idx > -1) {
-      const removed = store.leads.splice(idx, 1)[0];
-      persist();
-      renderLeadsTable();
-      logAction('superadmin@example.com', 'leads', `Deleted lead ${removed.name}`);
-    }
-  }
-</script>
-
-
 
 </body>
 </html>

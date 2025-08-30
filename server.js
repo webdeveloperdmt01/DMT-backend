@@ -137,6 +137,15 @@ app.delete("/api/leads/:id", async (req, res) => {
   }
 });
 
+app.get("/api/users", async (req, res) => {
+  try {
+    const users = await User.find({}, "-password");
+    res.json(users);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error fetching users" });
+  }
+});
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
