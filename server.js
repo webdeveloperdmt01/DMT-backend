@@ -146,6 +146,29 @@ app.get("/api/users", async (req, res) => {
     res.status(500).json({ message: "Error fetching users" });
   }
 });
+app.delete("/api/users/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    let deletedUser = null;
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      deletedUser = await User.findByIdAndDelete(id);
+    }
+
+    if (!deletedUser) {
+      deletedUser = await User.findOneAndDelete({ _id: id });
+    }
+
+    if (!deletedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ success: true, message: "User deleted successfully" });
+  } catch (err) {
+    console.error("Error deleting user:", err);
+    res.status(500).json({ message: "Server error deleting user" });
+  }
+});
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {

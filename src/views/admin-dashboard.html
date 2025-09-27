@@ -410,477 +410,278 @@
 
   <!-- JS -->
 
-  <script>
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      sidebar.classList.toggle('-translate-x-full');
-      overlay.classList.toggle('hidden');
-    }
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      if (id === 'usersModal' || id === 'leadsModal') {
-        if (id === 'usersModal') {
-          document.getElementById('userSearchInput').value = '';
-          currentUserPage = 1;
-          renderUsersTable();
-        } else if (id === 'leadsModal') {
-          document.getElementById('leadSearchInput').value = '';
-          currentLeadPage = 1;
-          renderLeadsTable();
-        }
-      }
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-    function logout() {
-      alert('Logged out (simulate)');
-      closeModal('logoutModal');
-    }
-    function updateGreeting() {
-      const greetingEl = document.getElementById('greeting');
-      const now = new Date();
-      let greetingText = 'Hello, Admin!';
-      const hour = now.getHours();
-      if (hour < 12) greetingText = 'Good Morning, Admin!';
-      else if (hour < 17) greetingText = 'Good Afternoon, Admin!';
-      else greetingText = 'Good Evening, Admin!';
-      greetingEl.textContent = greetingText;
-    }
-    updateGreeting();
-    let users = [
-      {
-        id: 1,
-        name: 'John Doe',
-        email: 'john@example.com',
-        role: 'Admin',
-        designation: 'Team Lead',
-        password: '******',
-      },
-      {
-        id: 2,
-        name: 'Jane Smith',
-        email: 'jane@example.com',
-        role: 'Sales',
-        designation: 'Sales Executive',
-        password: '******',
-      },
-      {
-        id: 3,
-        name: 'Bob Johnson',
-        email: 'bob@example.com',
-        role: 'SEO',
-        designation: 'SEO Specialist',
-        password: '******',
-      },
-    ];
-    let userIdCounter = users.length + 1;
-    let leads = [
-      {
-        id: 1,
-        name: 'Lead One',
-        status: 'New',
-        assignedTo: 'John Doe',
-        notes: '',
-      },
-      {
-        id: 2,
-        name: 'Lead Two',
-        status: 'In Progress',
-        assignedTo: 'Jane Smith',
-        notes: 'Follow-up on next week',
-      },
-      {
-        id: 3,
-        name: 'Lead Three',
-        status: 'Converted',
-        assignedTo: 'Bob Johnson',
-        notes: 'Signed contract',
-      },
-    ];
-    let leadIdCounter = leads.length + 1;
-    let activityLogs = [
-      'User John Doe logged in at 10:00 AM',
-      'Lead "Lead One" status updated to New',
-      'User Jane Smith added a note to Lead Two',
-      'User Bob Johnson changed password',
-    ];
-    let usersPerPage = 5;
-    let currentUserPage = 1;
-    function renderUsersTable() {
-      const tbody = document.querySelector('#usersTable tbody');
-      const searchTerm = document.getElementById('userSearchInput').value.trim().toLowerCase();
-      const filteredUsers = users.filter((u) => {
-        return (
-          u.name.toLowerCase().includes(searchTerm) ||
-          u.email.toLowerCase().includes(searchTerm) ||
-          u.role.toLowerCase().includes(searchTerm) ||
-          (u.designation && u.designation.toLowerCase().includes(searchTerm))
-        );
-      });
-      const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
-      if (currentUserPage > totalPages) currentUserPage = totalPages || 1;
-      const pagedUsers = filteredUsers.slice(
-        (currentUserPage - 1) * usersPerPage,
-        currentUserPage * usersPerPage
-      );
-      tbody.innerHTML = '';
-      if (pagedUsers.length === 0) {
-        tbody.innerHTML =
-          '<tr><td colspan="4" class="text-center py-4 text-gray-500">No users found.</td></tr>';
-        renderUsersPagination(0);
-        return;
-      }
-      for (const user of pagedUsers) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="px-4 py-2 border-b border-gray-300">${user.name}</td>
-          <td class="px-4 py-2 border-b border-gray-300">${user.email}</td>
-          <td class="px-4 py-2 border-b border-gray-300">${user.role}</td>
-          <td class="px-4 py-2 border-b border-gray-300 space-x-2">
-            <button onclick="openUserForm(${user.id})" class="text-blue-600 hover:underline">Edit</button>
-            <button onclick="deleteUser(${user.id})" class="text-red-600 hover:underline">Delete</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      }
-      renderUsersPagination(totalPages);
-    }
-    function renderUsersPagination(totalPages) {
-      const container = document.getElementById('usersPagination');
-      container.innerHTML = '';
-      if (totalPages <= 1) return;
-      for (let i = 1; i <= totalPages; i++) {
-        const btn = document.createElement('button');
-        btn.textContent = i;
-        btn.className =
-          'px-3 py-1 rounded ' +
-          (i === currentUserPage
-            ? 'bg-[#f89e1b] text-white'
-            : 'bg-gray-200 hover:bg-gray-300');
-        btn.onclick = () => {
-          currentUserPage = i;
-          renderUsersTable();
-        };
-        container.appendChild(btn);
-      }
-    }
-    function openUserForm(userId) {
-      const modal = document.getElementById('userFormModal');
-      const form = document.getElementById('userForm');
-      const title = document.getElementById('userFormTitle');
-      const nameInput = document.getElementById('userName');
-      const emailInput = document.getElementById('userEmail');
-      const roleInput = document.getElementById('userRole');
-      const designationInput = document.getElementById('userDesignation');
-      const passwordInput = document.getElementById('userPassword');
-      form.dataset.editingUserId = userId || '';
-      if (userId) {
-        title.textContent = 'Edit User';
-        const user = users.find((u) => u.id === userId);
-        nameInput.value = user.name;
-        emailInput.value = user.email;
-        roleInput.value = user.role;
-        designationInput.value = user.designation || '';
-        passwordInput.required = false;
-        passwordInput.value = '';
-      } else {
-        title.textContent = 'Add User';
-        nameInput.value = '';
-        emailInput.value = '';
-        roleInput.value = '';
-        designationInput.value = '';
-        passwordInput.required = true;
-        passwordInput.value = '';
-      }
-      modal.classList.remove('hidden');
-    }
-    function submitUserForm(e) {
-      e.preventDefault();
-      const form = e.target;
-      const editingUserId = form.dataset.editingUserId;
-      const name = document.getElementById('userName').value.trim();
-      const email = document.getElementById('userEmail').value.trim();
-      const role = document.getElementById('userRole').value;
-      const designation = document.getElementById('userDesignation').value.trim();
-      const password = document.getElementById('userPassword').value;
-      if (!name || !email || !role) {
-        alert('Please fill all required fields');
-        return;
-      }
-      if (editingUserId) {
-        const user = users.find((u) => u.id == editingUserId);
-        if (user) {
-          user.name = name;
-          user.email = email;
-          user.role = role;
-          user.designation = designation;
-          if (password) user.password = password;
-          activityLogs.unshift(`User ${user.name} updated at ${new Date().toLocaleString()}`);
-        }
-      } else {
-        users.push({
-          id: userIdCounter++,
-          name,
-          email,
-          role,
-          designation,
-          password,
-        });
-        activityLogs.unshift(`New user ${name} added at ${new Date().toLocaleString()}`);
-      }
-      closeModal('userFormModal');
-      renderUsersTable();
-      updateDashboardMetrics();
-    }
-    function deleteUser(userId) {
-      if (!confirm('Are you sure you want to delete this user?')) return;
-      users = users.filter((u) => u.id !== userId);
-      activityLogs.unshift(`User ID ${userId} deleted at ${new Date().toLocaleString()}`);
-      renderUsersTable();
-      updateDashboardMetrics();
+<script>
+  // --- Sidebar Toggle ---
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+  }
+
+  // --- Greeting ---
+  function updateGreeting() {
+    const greetingEl = document.getElementById('greeting');
+    const hour = new Date().getHours();
+    let greetingText = 'Hello, Admin!';
+    if (hour < 12) greetingText = 'Good Morning, Admin!';
+    else if (hour < 17) greetingText = 'Good Afternoon, Admin!';
+    else greetingText = 'Good Evening, Admin!';
+    greetingEl.textContent = greetingText;
+  }
+  updateGreeting();
+
+  // --- API Helpers ---
+  async function apiRequest(url, method = 'GET', data = null) {
+    const options = { method, headers: { 'Content-Type': 'application/json' } };
+    if (data) options.body = JSON.stringify(data);
+    const res = await fetch(url, options);
+    if (method !== 'DELETE') return await res.json();
+  }
+
+  // --- Users ---
+  let users = [];
+  let usersPerPage = 5;
+  let currentUserPage = 1;
+
+  async function fetchUsers() { users = await apiRequest('/api/users'); }
+  
+  async function renderUsersTable() {
+    await fetchUsers();
+    const tbody = document.querySelector('#usersTable tbody');
+    const search = document.getElementById('userSearchInput').value.trim().toLowerCase();
+    const filtered = users.filter(u =>
+      u.name.toLowerCase().includes(search) ||
+      u.email.toLowerCase().includes(search) ||
+      u.role.toLowerCase().includes(search) ||
+      (u.designation && u.designation.toLowerCase().includes(search))
+    );
+
+    const totalPages = Math.ceil(filtered.length / usersPerPage);
+    if (currentUserPage > totalPages) currentUserPage = totalPages || 1;
+    const paged = filtered.slice((currentUserPage-1)*usersPerPage, currentUserPage*usersPerPage);
+
+    tbody.innerHTML = '';
+    if (!paged.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-gray-500">No users found.</td></tr>';
+      renderUsersPagination(0);
+      return;
     }
 
-    let leadsPerPage = 5;
-    let currentLeadPage = 1;
-    function renderLeadsTable() {
-      const tbody = document.querySelector('#leadsTable tbody');
-      const searchTerm = document.getElementById('leadSearchInput').value.trim().toLowerCase();
-      const filteredLeads = leads.filter((lead) => {
-        return (
-          lead.name.toLowerCase().includes(searchTerm) ||
-          lead.assignedTo.toLowerCase().includes(searchTerm) ||
-          lead.status.toLowerCase().includes(searchTerm)
-        );
-      });
-      const totalPages = Math.ceil(filteredLeads.length / leadsPerPage);
-      if (currentLeadPage > totalPages) currentLeadPage = totalPages || 1;
-      const pagedLeads = filteredLeads.slice(
-        (currentLeadPage - 1) * leadsPerPage,
-        currentLeadPage * leadsPerPage
-      );
-      tbody.innerHTML = '';
-      if (pagedLeads.length === 0) {
-        tbody.innerHTML =
-          '<tr><td colspan="5" class="text-center py-4 text-gray-500">No leads found.</td></tr>';
-        renderLeadsPagination(0);
-        return;
-      }
-      for (const lead of pagedLeads) {
-        const statusColors = {
-          New: 'bg-blue-200 text-blue-800',
-          'In Progress': 'bg-yellow-200 text-yellow-800',
-          Converted: 'bg-green-200 text-green-800',
-          Lost: 'bg-red-200 text-red-800',
-        };
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="px-4 py-2 border-b border-gray-300">${lead.name}</td>
-          <td class="px-4 py-2 border-b border-gray-300">
-            <span class="status-badge ${statusColors[lead.status]}">${lead.status}</span>
-          </td>
-          <td class="px-4 py-2 border-b border-gray-300">${lead.assignedTo}</td>
-          <td class="px-4 py-2 border-b border-gray-300">${lead.notes || ''}</td>
-          <td class="px-4 py-2 border-b border-gray-300 space-x-2">
-            <button onclick="openLeadForm(${lead.id})" class="text-blue-600 hover:underline">Edit</button>
-            <button onclick="deleteLead(${lead.id})" class="text-red-600 hover:underline">Delete</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      }
-      renderLeadsPagination(totalPages);
-    }
-    function renderLeadsPagination(totalPages) {
-      const container = document.getElementById('leadsPagination');
-      container.innerHTML = '';
-      if (totalPages <= 1) return;
-      for (let i = 1; i <= totalPages; i++) {
-        const btn = document.createElement('button');
-        btn.textContent = i;
-        btn.className =
-          'px-3 py-1 rounded ' +
-          (i === currentLeadPage
-            ? 'bg-[#f89e1b] text-white'
-            : 'bg-gray-200 hover:bg-gray-300');
-        btn.onclick = () => {
-          currentLeadPage = i;
-          renderLeadsTable();
-        };
-        container.appendChild(btn);
-      }
-    }
-    function openLeadForm(leadId) {
-      const modal = document.getElementById('leadFormModal');
-      const form = document.getElementById('leadForm');
-      const title = document.getElementById('leadFormTitle');
-      const leadNameInput = document.getElementById('leadName');
-      const leadStatusSelect = document.getElementById('leadStatus');
-      const leadAssignedToSelect = document.getElementById('leadAssignedTo');
-      const leadNotesInput = document.getElementById('leadNotes');
-      form.dataset.editingLeadId = leadId || '';
-      leadAssignedToSelect.innerHTML = users
-        .map((user) => `<option value="${user.name}">${user.name}</option>`)
-        .join('');
-      if (leadId) {
-        title.textContent = 'Edit Lead';
-        const lead = leads.find((l) => l.id === leadId);
-        if (!lead) return;
-        leadNameInput.value = lead.name;
-        leadStatusSelect.value = lead.status;
-        leadAssignedToSelect.value = lead.assignedTo;
-        leadNotesInput.value = lead.notes || '';
-      } else {
-        title.textContent = 'Add Lead';
-        leadNameInput.value = '';
-        leadStatusSelect.value = 'New';
-        leadAssignedToSelect.value = users.length > 0 ? users[0].name : '';
-        leadNotesInput.value = '';
-      }
-      modal.classList.remove('hidden');
-    }
-    function submitLeadForm(e) {
-      e.preventDefault();
-      const form = e.target;
-      const editingLeadId = form.dataset.editingLeadId;
-      const name = document.getElementById('leadName').value.trim();
-      const status = document.getElementById('leadStatus').value;
-      const assignedTo = document.getElementById('leadAssignedTo').value;
-      const notes = document.getElementById('leadNotes').value.trim();
-      if (!name || !status || !assignedTo) {
-        alert('Please fill all required fields');
-        return;
-      }
-      if (editingLeadId) {
-        const lead = leads.find((l) => l.id == editingLeadId);
-        if (lead) {
-          lead.name = name;
-          lead.status = status;
-          lead.assignedTo = assignedTo;
-          lead.notes = notes;
-          activityLogs.unshift(
-            `Lead "${lead.name}" updated at ${new Date().toLocaleString()}`
-          );
-        }
-      } else {
-        leads.push({
-          id: leadIdCounter++,
-          name,
-          status,
-          assignedTo,
-          notes,
-        });
-        activityLogs.unshift(`New lead "${name}" added at ${new Date().toLocaleString()}`);
-      }
-      closeModal('leadFormModal');
-      renderLeadsTable();
-      updateDashboardMetrics();
-    }
-    function deleteLead(leadId) {
-      if (!confirm('Are you sure you want to delete this lead?')) return;
-      leads = leads.filter((l) => l.id !== leadId);
-      activityLogs.unshift(`Lead ID ${leadId} deleted at ${new Date().toLocaleString()}`);
-      renderLeadsTable();
-      updateDashboardMetrics();
-    }
-    function renderActivityLogs() {
-      const container = document.getElementById('activityLogsList');
-      container.innerHTML = '';
-      if (activityLogs.length === 0) {
-        container.innerHTML = '<li class="text-gray-500">No activity yet.</li>';
-        return;
-      }
-      activityLogs.slice(0, 50).forEach((log) => {
-        const li = document.createElement('li');
-        li.textContent = log;
-        li.className = 'text-gray-700 border-b border-gray-200 pb-1';
-        container.appendChild(li);
-      });
-    }
-    function openSettingsModal() {
-      const settingsEmail = document.getElementById('settingsEmail');
-      settingsEmail.value = 'admin@digitalmarkettap.com';
-    }
-    function submitSettingsForm(e) {
-      e.preventDefault();
-      const newPassword = document.getElementById('settingsPassword').value;
-      if (newPassword && newPassword.length < 6) {
-        alert('Password must be at least 6 characters');
-        return;
-      }
-      if (newPassword) {
-        activityLogs.unshift(`Password changed at ${new Date().toLocaleString()}`);
-        alert('Password changed successfully');
-      } else {
-        alert('No changes made');
-      }
-      closeModal('settingsModal');
-      renderActivityLogs();
-    }
-    function handleGlobalSearch() {
-      const term = document.getElementById('globalSearchInput').value.trim().toLowerCase();
-      if (!term) return;
-      openModal('usersModal');
-      document.getElementById('userSearchInput').value = term;
-      currentUserPage = 1;
-      renderUsersTable();
-      openModal('leadsModal');
-      document.getElementById('leadSearchInput').value = term;
-      currentLeadPage = 1;
-      renderLeadsTable();
-    }
-    function updateDashboardMetrics() {
-      const totalUsers = users.length;
-      const totalAdmins = users.filter((u) => u.role === 'Admin').length;
-      const totalEditors = users.filter((u) => u.role === 'Content Marketer').length;
-      document.getElementById('totalUsers').textContent = totalUsers;
-      document.getElementById('totalAdmins').textContent = totalAdmins;
-      document.getElementById('totalEditors').textContent = totalEditors;
-      const leadNewCount = leads.filter((l) => l.status === 'New').length;
-      const leadInProgressCount = leads.filter((l) => l.status === 'In Progress').length;
-      const leadConvertedCount = leads.filter((l) => l.status === 'Converted').length;
-      const leadLostCount = leads.filter((l) => l.status === 'Lost').length;
-      document.getElementById('leadNewCount').textContent = leadNewCount;
-      document.getElementById('leadInProgressCount').textContent = leadInProgressCount;
-      document.getElementById('leadConvertedCount').textContent = leadConvertedCount;
-      document.getElementById('leadLostCount').textContent = leadLostCount;
-    }
-    renderUsersTable();
-    renderLeadsTable();
-    renderActivityLogs();
-    updateDashboardMetrics();
+    paged.forEach(u => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-4 py-2 border-b">${u.name}</td>
+        <td class="px-4 py-2 border-b">${u.email}</td>
+        <td class="px-4 py-2 border-b">${u.role}</td>
+        <td class="px-4 py-2 border-b space-x-2">
+          <button onclick="openUserForm(${u.id})" class="text-blue-600 hover:underline">Edit</button>
+          <button onclick="deleteUser(${u.id})" class="text-red-600 hover:underline">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
 
-    function createMiniChart(id, data) {
-      const ctx = document.getElementById(id).getContext('2d');
-      return new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-          datasets: [
-            {
-              data,
-              borderColor: '#fff',
-              borderWidth: 2,
-              fill: true,
-              tension: 0.4,
-              pointRadius: 0,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { display: true },
-            y: { display: true },
-          },
-        },
-      });
+    renderUsersPagination(totalPages);
+  }
+
+  function renderUsersPagination(totalPages) {
+    const container = document.getElementById('usersPagination');
+    container.innerHTML = '';
+    if (totalPages <= 1) return;
+    for (let i=1; i<=totalPages; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.className = 'px-3 py-1 rounded ' + (i===currentUserPage ? 'bg-[#f89e1b] text-white' : 'bg-gray-200 hover:bg-gray-300');
+      btn.onclick = () => { currentUserPage = i; renderUsersTable(); };
+      container.appendChild(btn);
     }
-    createMiniChart('chartUsers', [5, 8, 10, 12, 15, 20, 22]);
-    createMiniChart('chartAdmins', [1, 2, 3, 4, 5, 5, 6]);
-    createMiniChart('chartEditors', [2, 3, 4, 6, 7, 7, 8]);
-  </script>
+  }
+
+  async function openUserForm(id=null) {
+    const modal = document.getElementById('userFormModal');
+    const form = document.getElementById('userForm');
+    const title = document.getElementById('userFormTitle');
+    const nameI = document.getElementById('userName');
+    const emailI = document.getElementById('userEmail');
+    const roleI = document.getElementById('userRole');
+    const desI = document.getElementById('userDesignation');
+    const passI = document.getElementById('userPassword');
+
+    form.dataset.editingUserId = id || '';
+    if (id) {
+      title.textContent = 'Edit User';
+      const user = users.find(u=>u.id==id);
+      nameI.value = user.name; emailI.value = user.email; roleI.value = user.role;
+      desI.value = user.designation||''; passI.required=false; passI.value='';
+    } else {
+      title.textContent = 'Add User';
+      nameI.value=emailI.value=roleI.value=desI.value=passI.value=''; passI.required=true;
+    }
+    modal.classList.remove('hidden');
+  }
+
+  async function submitUserForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const id = form.dataset.editingUserId;
+    const user = {
+      name: document.getElementById('userName').value.trim(),
+      email: document.getElementById('userEmail').value.trim(),
+      role: document.getElementById('userRole').value,
+      designation: document.getElementById('userDesignation').value.trim(),
+      password: document.getElementById('userPassword').value
+    };
+    if (!user.name || !user.email || !user.role) return alert('Fill all required fields');
+    if (id) await apiRequest(`/api/users/${id}`,'PUT',user);
+    else await apiRequest('/api/users','POST',user);
+    closeModal('userFormModal'); renderUsersTable(); updateDashboardMetrics();
+  }
+
+  async function deleteUser(id) { if (!confirm('Are you sure?')) return; await apiRequest(`/api/users/${id}`,'DELETE'); renderUsersTable(); updateDashboardMetrics(); }
+
+  // --- Leads ---
+  let leads = [];
+  let leadsPerPage = 5;
+  let currentLeadPage = 1;
+
+  async function fetchLeads() { leads = await apiRequest('/api/leads'); }
+
+  async function renderLeadsTable() {
+    await fetchLeads();
+    const tbody = document.querySelector('#leadsTable tbody');
+    const search = document.getElementById('leadSearchInput').value.trim().toLowerCase();
+    const filtered = leads.filter(l =>
+      l.name.toLowerCase().includes(search) ||
+      l.assignedTo.toLowerCase().includes(search) ||
+      l.status.toLowerCase().includes(search)
+    );
+
+    const totalPages = Math.ceil(filtered.length / leadsPerPage);
+    if (currentLeadPage > totalPages) currentLeadPage = totalPages || 1;
+    const paged = filtered.slice((currentLeadPage-1)*leadsPerPage, currentLeadPage*leadsPerPage);
+
+    tbody.innerHTML='';
+    if(!paged.length){
+      tbody.innerHTML='<tr><td colspan="5" class="text-center py-4 text-gray-500">No leads found.</td></tr>';
+      renderLeadsPagination(0); return;
+    }
+
+    const colors={New:'bg-blue-200 text-blue-800','In Progress':'bg-yellow-200 text-yellow-800',Converted:'bg-green-200 text-green-800',Lost:'bg-red-200 text-red-800'};
+
+    paged.forEach(l=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td class="px-4 py-2 border-b">${l.name}</td>
+        <td class="px-4 py-2 border-b"><span class="${colors[l.status]} px-2 py-1 rounded">${l.status}</span></td>
+        <td class="px-4 py-2 border-b">${l.assignedTo}</td>
+        <td class="px-4 py-2 border-b">${l.notes||''}</td>
+        <td class="px-4 py-2 border-b space-x-2">
+          <button onclick="openLeadForm(${l.id})" class="text-blue-600 hover:underline">Edit</button>
+          <button onclick="deleteLead(${l.id})" class="text-red-600 hover:underline">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    renderLeadsPagination(totalPages);
+  }
+
+  function renderLeadsPagination(totalPages) {
+    const container=document.getElementById('leadsPagination'); container.innerHTML='';
+    if(totalPages<=1)return;
+    for(let i=1;i<=totalPages;i++){
+      const btn=document.createElement('button'); btn.textContent=i;
+      btn.className='px-3 py-1 rounded '+(i===currentLeadPage?'bg-[#f89e1b] text-white':'bg-gray-200 hover:bg-gray-300');
+      btn.onclick=()=>{currentLeadPage=i; renderLeadsTable();};
+      container.appendChild(btn);
+    }
+  }
+
+  async function openLeadForm(id=null){
+    const modal=document.getElementById('leadFormModal');
+    const form=document.getElementById('leadForm');
+    const title=document.getElementById('leadFormTitle');
+    const nameI=document.getElementById('leadName');
+    const statusS=document.getElementById('leadStatus');
+    const assignedS=document.getElementById('leadAssignedTo');
+    const notesI=document.getElementById('leadNotes');
+
+    form.dataset.editingLeadId=id||'';
+    await fetchUsers();
+    assignedS.innerHTML=users.map(u=>`<option value="${u.name}">${u.name}</option>`).join('');
+
+    if(id){
+      title.textContent='Edit Lead';
+      const lead=leads.find(l=>l.id==id); if(!lead)return;
+      nameI.value=lead.name; statusS.value=lead.status; assignedS.value=lead.assignedTo; notesI.value=lead.notes||'';
+    } else {
+      title.textContent='Add Lead'; nameI.value=''; statusS.value='New'; assignedS.value=users[0]?.name||''; notesI.value='';
+    }
+    modal.classList.remove('hidden');
+  }
+
+  async function submitLeadForm(e){
+    e.preventDefault(); const form=e.target;
+    const id=form.dataset.editingLeadId;
+    const lead={ 
+      name: document.getElementById('leadName').value.trim(),
+      status: document.getElementById('leadStatus').value,
+      assignedTo: document.getElementById('leadAssignedTo').value,
+      notes: document.getElementById('leadNotes').value.trim()
+    };
+    if(!lead.name||!lead.status||!lead.assignedTo)return alert('Fill all required fields');
+    if(id) await apiRequest(`/api/leads/${id}`,'PUT',lead); else await apiRequest('/api/leads','POST',lead);
+    closeModal('leadFormModal'); renderLeadsTable(); updateDashboardMetrics();
+  }
+
+  async function deleteLead(id){ if(!confirm('Are you sure?')) return; await apiRequest(`/api/leads/${id}`,'DELETE'); renderLeadsTable(); updateDashboardMetrics(); }
+
+  // --- Dashboard Metrics ---
+  async function updateDashboardMetrics(){
+    await fetchUsers(); await fetchLeads();
+    document.getElementById('totalUsers').textContent=users.length;
+    document.getElementById('totalAdmins').textContent=users.filter(u=>u.role==='Admin').length;
+    document.getElementById('totalEditors').textContent=users.filter(u=>u.role==='Content Marketer').length;
+    document.getElementById('leadNewCount').textContent=leads.filter(l=>l.status==='New').length;
+    document.getElementById('leadInProgressCount').textContent=leads.filter(l=>l.status==='In Progress').length;
+    document.getElementById('leadConvertedCount').textContent=leads.filter(l=>l.status==='Converted').length;
+    document.getElementById('leadLostCount').textContent=leads.filter(l=>l.status==='Lost').length;
+  }
+
+  // --- Modals ---
+  function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+
+  // --- Activity Logs ---
+  async function fetchActivityLogs(){ store.logs=await apiRequest('/api/activity')||[]; renderLogsTable(); }
+  function renderLogsTable(){
+    const tbody=document.getElementById('logsTbody'); if(!tbody)return;
+    const filterUser=document.getElementById('logUserFilter')?.value.toLowerCase()||'';
+    const filterModule=document.getElementById('logModuleFilter')?.value.toLowerCase()||'';
+    const search=document.getElementById('logSearch')?.value.toLowerCase()||'';
+    tbody.innerHTML='';
+    store.logs.filter(l=>
+      (!filterUser||l.user.toLowerCase().includes(filterUser)) &&
+      (!filterModule||l.module.toLowerCase().includes(filterModule)) &&
+      (!search||l.action.toLowerCase().includes(search))
+    ).forEach(l=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td class="px-3 py-2">${new Date(l.time).toLocaleString()}</td>
+        <td class="px-3 py-2">${l.user}</td>
+        <td class="px-3 py-2">${l.module}</td>
+        <td class="px-3 py-2">${l.action}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // --- Init ---
+  const store={logs:[]};
+  renderUsersTable(); renderLeadsTable(); fetchActivityLogs(); updateDashboardMetrics();
+</script>
+
 
 
 </body>
